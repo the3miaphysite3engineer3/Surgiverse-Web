@@ -214,10 +214,10 @@ const RESULT_GROUPS = [
     method: 'heads',
     badges: [['heads', 'Supervised heads']],
     title: 'Surgical VQA — SSG-VQA (7,252 questions)',
-    note: 'LLM reviewer: not tested on this set · grounded fusion uses ground-truth regions',
+    note: 'LLM reviewer: not tested on this set',
     bars: [
       { label: 'Exact match', value: 64.7 },
-      { label: 'Grounded fusion', value: 69.8 },
+      { label: 'Grounded fusion*', value: 69.8 },
     ],
   },
 ];
@@ -889,6 +889,26 @@ const Thesis = () => {
                   </div>
                 </div>
               ))}
+              <div className="result-explainer">
+                <p className="result-explainer-title">
+                  * About the grounded-fusion number (69.8%)
+                </p>
+                <p className="result-explainer-body">
+                  SSG-VQA questions ask about what is visible in a frame — instrument
+                  colours, which tools are present, and where things are. The base
+                  ensemble answers from the whole frame and scores 64.7%. The
+                  grounded-fusion variant is first told where to look — a bounding box
+                  around the relevant object, taken from the dataset’s own human
+                  annotations (ground truth) — and answers using only the pixels inside
+                  that region. That focus lifts accuracy to 69.8%, helping most where
+                  focus matters: colour questions rise from 60.8% to 71.9%, and
+                  where-is-it questions from 45.0% to 55.0%. But a deployed system would
+                  have to find those regions on its own — and our automatic
+                  region-detection attempt failed its quality gates. So read 69.8% as an
+                  upper bound with a helpful hint baked in, and 64.7% as the score the
+                  system can achieve today.
+                </p>
+              </div>
               <p className="result-legend">
                 <strong>Supervised heads</strong> (cyan) = lightweight classifiers trained
                 directly on frozen video encoders (DINOv3-L, VideoPrism-L, SurgMotion-L),
