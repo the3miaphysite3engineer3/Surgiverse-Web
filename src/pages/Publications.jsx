@@ -201,6 +201,18 @@ const RESULT_GROUPS = [
   {
     method: 'heads',
     badges: [['heads', 'Supervised heads']],
+    title: 'Question answering — Cholec80-VQA',
+    note: 'Exact match on 9,096 questions from eight validation videos',
+    bars: [
+      { label: 'Question only', value: 83.36, precision: 2, tone: 'baseline' },
+      { label: 'DINOv3-L ridge', value: 89.39, precision: 2, tone: 'best' },
+      { label: 'VideoPrism-L ridge', value: 85.62, precision: 2 },
+      { label: 'SurgMotion-L ridge', value: 87.46, precision: 2 },
+    ],
+  },
+  {
+    method: 'heads',
+    badges: [['heads', 'Supervised heads']],
     title: 'Phase retrieval — M2CAI16 top-1',
     note: 'Raw cosine and ridge reranking on the same five video folds',
     bars: [
@@ -958,6 +970,21 @@ const Publications = () => {
                   and cutting, 141/134 for gallbladder dissection, 17/17 for packaging,
                   30/30 for cleaning and coagulation, and 9/9 for retraction.
                 </p>
+              </div>
+              <div className="result-explainer">
+                <p className="result-explainer-title">Cholec80-VQA validation</p>
+                <p className="result-explainer-body">
+                  We used the published split to train on 32 videos and validate on eight.
+                  Ridge heads use frozen visual features and the question template.
+                  The question-only baseline returns the most frequent training answer for
+                  each template. Gains are in percentage points, with paired 95% confidence
+                  intervals computed by resampling videos.
+                </p>
+                <ul className="result-explainer-body result-explainer-list">
+                  <li>DINOv3-L: +6.04 (+3.20 to +9.45)</li>
+                  <li>VideoPrism-L: +2.26 (+0.92 to +4.11)</li>
+                  <li>SurgMotion-L: +4.10 (+2.04 to +6.55)</li>
+                </ul>
               </div>
               <div className="result-explainer">
                 <p className="result-explainer-title">M2CAI16 ridge retrieval gains</p>
