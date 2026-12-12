@@ -695,48 +695,128 @@ const Thesis = () => {
         </div>
       </header>
 
-      {/* Overview Section */}
-      <section className="thesis-main">
-        <div className="thesis-overview">
-          <h2>About the Thesis</h2>
-          <p className="thesis-abstract">
-            SurgiVerse is an immersive virtual-reality surgical training platform that
-            provides a safe, repeatable and interactive learning environment — addressing
-            the well-recognized limitations of cadaveric dissection and live patient
-            practice. As a pilot application it focuses on ear surgery, leveraging CT and
-            endoscopic imaging to build a high-fidelity 3D ear model for procedures such as
-            grommet insertion, tympanoplasty and cholesteatoma removal, with haptic
-            feedback and embedded performance analytics. The result is a validated VR
-            module for ear surgery and a scalable, transferable framework for expansion
-            into other anatomical domains — respiratory, digestive, nervous and
-            musculoskeletal.
-          </p>
-          <div className="thesis-meta-grid">
-            <div className="thesis-meta-item">
-              <p className="thesis-meta-label">Institutions</p>
-              <p className="thesis-meta-value">
+      {/* Research & Publications */}
+      <section id="research" className="research-section">
+        <h2 className="thesis-section-title">Research &amp; Publications</h2>
+        <p className="research-subtitle">
+          The defended graduation thesis, plus two follow-up studies currently in progress.
+        </p>
+        <div className="research-grid">
+
+          {/* 1 — B.Sc. Graduation Thesis (defended, as-is) */}
+          <article className="research-card">
+            <span className="status-pill status-defended">Defended — Grade: A+</span>
+            <p className="pub-label">B.Sc. Graduation Thesis · Spring 2026</p>
+            <h3 className="pub-title">SURGIVERSE: VR-Assisted Surgical Simulation and Training</h3>
+            <p className="pub-summary">
+              SurgiVerse is an immersive VR surgical-training platform: a high-fidelity 3D
+              ear reconstructed from real CT and endoscopic data, wearable haptic-glove
+              instrument interaction, and progressive tympanic-membrane tearing for
+              risk-free myringotomy and grommet-insertion practice. Every session streams
+              to a role-based web dashboard that drafts AI-assisted assessments for the
+              supervising mentor to review, edit and approve. The thesis documents the full
+              pipeline — imaging-to-VR reconstruction, soft-body simulation, telemetry
+              scoring and deployment — as a validated foundation for further surgical
+              specialties.
+            </p>
+            <div className="pub-meta">
+              <p>
                 Faculty of Engineering, Ain Shams University — in academic partnership
                 with the University of East London
               </p>
-            </div>
-            <div className="thesis-meta-item">
-              <p className="thesis-meta-label">Submitted by</p>
-              <p className="thesis-meta-value">
-                George Joseph · Yousif Hazim Nazar · Mazen Saaed · Youssef Hatem ·
-                Michael Shohda · Youssef Habil
+              <p>
+                Supervision: Prof. Tamer Elnady &amp; Dr. Nesma Rezk — Medical supervision:
+                Dr. Anas Askoura
               </p>
+              <p>167 pages · PDF · exact defended copy, unmodified</p>
             </div>
-            <div className="thesis-meta-item">
-              <p className="thesis-meta-label">Supervision</p>
-              <p className="thesis-meta-value">
-                Prof. Tamer Elnady &amp; Dr. Nesma Rezk — Medical supervision: Dr. Anas Askoura
-              </p>
+            <div className="pub-actions">
+              <button
+                type="button"
+                className="thesis-btn thesis-btn-primary thesis-btn-sm"
+                onClick={scrollToViewer}
+              >
+                Read online
+              </button>
+              <a
+                className="thesis-btn thesis-btn-ghost thesis-btn-sm"
+                href={THESIS_URL}
+                download={THESIS_DOWNLOAD_NAME}
+              >
+                Download PDF
+              </a>
             </div>
-            <div className="thesis-meta-item">
-              <p className="thesis-meta-label">Document</p>
-              <p className="thesis-meta-value">167 pages · PDF · 2026</p>
+          </article>
+
+          {/* 2 — SurgiVerse: System & Telemetry (in submission) */}
+          <article className="research-card">
+            <span className="status-pill status-submission">In Submission · IEEE CCECE 2027</span>
+            <p className="pub-label">Ongoing Research · System Paper</p>
+            <h3 className="pub-title">SurgiVerse: System &amp; Telemetry</h3>
+            <p className="pub-fulltitle">
+              A Head-Mounted Virtual Reality Simulator with Haptic Gloves for Surgical
+              Training — System Design, Student Telemetry, and an Expert-Evaluation Protocol
+            </p>
+            <p className="pub-authors">
+              George Tawadrous · Nesma Rezk · Tamer Elnady · Anas Askoura · Kirolos Sedra
+            </p>
+            <p className="pub-summary">
+              A system paper on the SurgiVerse platform: head-mounted VR with wearable
+              Dexmo haptic gloves, hand-based instrument interaction and progressive
+              tympanic-membrane tearing, paired with a mentor-supervised assessment
+              dashboard. We analyze recorded student training telemetry and verify the
+              rule-based scoring framework end to end, then present a drafted
+              multi-institution ENT expert-evaluation protocol for the next phase.
+            </p>
+            <div className="pub-stats">
+              <div className="pub-stat"><strong>530</strong><span>student attempts</span></div>
+              <div className="pub-stat"><strong>1,355</strong><span>measurable incisions</span></div>
+              <div className="pub-stat"><strong>100%</strong><span>scoring reproducibility</span></div>
             </div>
-          </div>
+            <div className="pub-actions">
+              <a
+                className="thesis-btn thesis-btn-ghost thesis-btn-sm"
+                href="mailto:surgiverse28@gmail.com?subject=Manuscript%20request%20%E2%80%94%20SurgiVerse%20System%20%26%20Telemetry"
+              >
+                Manuscript available upon request
+              </a>
+            </div>
+          </article>
+
+          {/* 3 — SurgiVideoRAG (working paper) */}
+          <article className="research-card">
+            <span className="status-pill status-preprint">Working Paper / Preprint in Prep</span>
+            <p className="pub-label">Ongoing Research · Evidence-Use Audit</p>
+            <h3 className="pub-title">SurgiVideoRAG: Retrieval and Visual Question Answering in Surgical Video</h3>
+            <p className="pub-authors">
+              Kirolos Sedra · George Tawadrous · Nesma Rezk · Tamer Elnady · Anas Askoura
+            </p>
+            <p className="pub-summary">
+              When an AI assistant reviews retrieved surgical video clips to identify the
+              current operative step, does it actually analyze the video frames — or just
+              read the attached text labels? Across 385 held-out queries on Cholec80, an AI
+              reviewer scored 75.0% with both pictures and labels, 46.5% with pictures
+              only, and 40.4% when labels were scrambled — while a simple majority vote of
+              the five labels with no AI at all scored 80.0%. By contrast, lightweight
+              classifiers trained directly on frozen video encoders (DINOv3-L, VideoPrism-L
+              and SurgMotion-L) reached 92.4% combined accuracy on M2CAI16 surgical phase
+              questions.
+            </p>
+            <div className="pub-stats">
+              <div className="pub-stat"><strong>81.7%</strong><span>top-1 retrieval (DINOv3-L)</span></div>
+              <div className="pub-stat"><strong>80.0%</strong><span>no-AI label vote</span></div>
+              <div className="pub-stat"><strong>92.4%</strong><span>supervised heads (M2CAI16)</span></div>
+            </div>
+            <div className="pub-actions">
+              <a
+                className="thesis-btn thesis-btn-ghost thesis-btn-sm"
+                href="mailto:surgiverse28@gmail.com?subject=Manuscript%20request%20%E2%80%94%20SurgiVideoRAG"
+              >
+                Manuscript available upon request
+              </a>
+            </div>
+          </article>
+
         </div>
       </section>
 
