@@ -200,6 +200,20 @@ const RESULT_GROUPS = [
   },
   {
     method: 'heads',
+    badges: [['heads', 'Supervised heads']],
+    title: 'Phase retrieval — M2CAI16 top-1',
+    note: 'Raw cosine and ridge reranking on the same five video folds',
+    bars: [
+      { label: 'DINOv3-L cosine', value: 59.8, tone: 'baseline' },
+      { label: 'DINOv3-L ridge', value: 79.3 },
+      { label: 'VideoPrism-L cosine', value: 68.5, tone: 'baseline' },
+      { label: 'VideoPrism-L ridge', value: 78.3 },
+      { label: 'SurgMotion-L cosine', value: 73.9, tone: 'baseline' },
+      { label: 'SurgMotion-L ridge', value: 83.7, tone: 'best' },
+    ],
+  },
+  {
+    method: 'heads',
     badges: [['heads', 'Supervised heads'], ['reviewer', 'LLM reviewer']],
     title: 'Phase QA — M2CAI16 (92 questions)',
     note: 'majority class: 38.0%',
@@ -944,6 +958,20 @@ const Publications = () => {
                   and cutting, 141/134 for gallbladder dissection, 17/17 for packaging,
                   30/30 for cleaning and coagulation, and 9/9 for retraction.
                 </p>
+              </div>
+              <div className="result-explainer">
+                <p className="result-explainer-title">M2CAI16 ridge retrieval gains</p>
+                <p className="result-explainer-body">
+                  Nested cross-validation covered 92 questions at 65 distinct video–second
+                  pairs from 25 videos in the official training split. Each outer group
+                  was held out of tuning, fitting, and the retrieval bank. Gains over
+                  raw cosine are in percentage points, with paired 95% confidence intervals.
+                </p>
+                <ul className="result-explainer-body result-explainer-list">
+                  <li>DINOv3-L (CLS): +19.6 (+4.1 to +35.6)</li>
+                  <li>VideoPrism-L (mean): +9.8 (−2.2 to +20.8)</li>
+                  <li>SurgMotion-L (max): +9.8 (+2.3 to +18.1)</li>
+                </ul>
               </div>
               <div className="result-explainer">
                 <p className="result-explainer-title">
