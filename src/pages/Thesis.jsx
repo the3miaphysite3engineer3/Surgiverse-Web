@@ -802,10 +802,32 @@ const Thesis = () => {
               and SurgMotion-L) reached 92.4% combined accuracy on M2CAI16 surgical phase
               questions.
             </p>
-            <div className="pub-stats">
-              <div className="pub-stat"><strong>81.7%</strong><span>top-1 retrieval (DINOv3-L)</span></div>
-              <div className="pub-stat"><strong>80.0%</strong><span>no-AI label vote</span></div>
-              <div className="pub-stat"><strong>92.4%</strong><span>supervised heads (M2CAI16)</span></div>
+            <div className="pub-results-block">
+              <p className="pub-results-title">Key results · working draft</p>
+              <ul className="pub-results">
+                <li>
+                  <span className="pub-result-label">Phase retrieval — Cholec80 top-1:</span>{' '}
+                  <strong>62.4% → 81.7%</strong> with ridge adaptation (DINOv3-L) ·{' '}
+                  <strong>71.0%</strong> VideoPrism-L · <strong>63.1%</strong> SurgMotion-L
+                </li>
+                <li>
+                  <span className="pub-result-label">Reviewer ablation — 385 queries:</span>{' '}
+                  <strong>75.0%</strong> pictures + labels · <strong>46.5%</strong> pictures
+                  only · <strong>40.4%</strong> scrambled labels · <strong>80.0%</strong> no-AI
+                  label vote
+                </li>
+                <li>
+                  <span className="pub-result-label">Phase QA — M2CAI16 (92 questions):</span>{' '}
+                  <strong>90.2%</strong> DINOv3-L · <strong>82.6%</strong> VideoPrism-L ·{' '}
+                  <strong>88.0%</strong> SurgMotion-L — <strong>92.4%</strong> combined
+                  (majority class: 38.0%)
+                </li>
+                <li>
+                  <span className="pub-result-label">Surgical VQA — SSG-VQA (7,252 questions):</span>{' '}
+                  <strong>64.7%</strong> exact match · <strong>69.8%</strong> with
+                  region-grounded fusion (ground-truth regions)
+                </li>
+              </ul>
             </div>
             <div className="pub-actions">
               <a
