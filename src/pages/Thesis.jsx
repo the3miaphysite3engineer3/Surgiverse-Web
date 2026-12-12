@@ -165,13 +165,14 @@ function VideoCard({ video }) {
   );
 }
 
-// Key results of the SurgiVideoRAG working draft. Each group is tagged by the
-// method that produced it: 'heads' = lightweight classifiers trained directly
-// on frozen video encoders, 'reviewer' = the AI LLM reviewer, 'baseline' = no AI.
+// Key results of the SurgiVideoRAG working draft. Bars are tagged by the
+// method that produced them: 'heads' = lightweight classifiers trained
+// directly on frozen video encoders, 'reviewer' = the AI LLM reviewer,
+// 'baseline' = no AI.
 const RESULT_GROUPS = [
   {
     method: 'heads',
-    methodLabel: 'Supervised heads',
+    badges: [['heads', 'Supervised heads']],
     title: 'Phase retrieval — Cholec80 top-1',
     note: 'raw cosine vs ridge adaptation',
     bars: [
@@ -183,33 +184,37 @@ const RESULT_GROUPS = [
   },
   {
     method: 'reviewer',
-    methodLabel: 'LLM reviewer',
+    badges: [['reviewer', 'LLM reviewer']],
     title: 'Reviewer ablation — 385 queries',
     note: 'does the reviewer use the pictures?',
     bars: [
       { label: 'Pictures + labels', value: 75.0 },
       { label: 'Pictures only', value: 46.5 },
       { label: 'Scrambled labels', value: 40.4 },
+      { label: 'Top-1 retrieval (ridge)', value: 79.7, tone: 'heads' },
       { label: 'No-AI label vote', value: 80.0, tone: 'baseline' },
     ],
   },
   {
     method: 'heads',
-    methodLabel: 'Supervised heads',
+    badges: [['heads', 'Supervised heads'], ['reviewer', 'LLM reviewer']],
     title: 'Phase QA — M2CAI16 (92 questions)',
     note: 'majority class: 38.0%',
     bars: [
-      { label: 'DINOv3-L', value: 90.2 },
-      { label: 'VideoPrism-L', value: 82.6 },
-      { label: 'SurgMotion-L', value: 88.0 },
-      { label: 'Combined', value: 92.4, tone: 'best' },
+      { label: 'DINOv3-L heads', value: 90.2 },
+      { label: 'DINOv3-L review', value: 60.9 },
+      { label: 'VideoPrism-L heads', value: 82.6 },
+      { label: 'VideoPrism-L review', value: 70.7 },
+      { label: 'SurgMotion-L heads', value: 88.0 },
+      { label: 'SurgMotion-L review', value: 75.0 },
+      { label: 'Combined heads', value: 92.4, tone: 'best' },
     ],
   },
   {
     method: 'heads',
-    methodLabel: 'Supervised heads',
+    badges: [['heads', 'Supervised heads']],
     title: 'Surgical VQA — SSG-VQA (7,252 questions)',
-    note: 'grounded fusion uses ground-truth regions',
+    note: 'LLM reviewer: not tested on this set · grounded fusion uses ground-truth regions',
     bars: [
       { label: 'Exact match', value: 64.7 },
       { label: 'Grounded fusion', value: 69.8 },
@@ -859,9 +864,12 @@ const Thesis = () => {
               {RESULT_GROUPS.map((group) => (
                 <div className="result-group" key={group.title}>
                   <div className="result-group-head">
-                    <span className={`method-badge method-${group.method}`}>
-                      {group.methodLabel}
-                    </span>
+                    {group.badges.map(([m, label], i) => (
+                      <React.Fragment key={m}>
+                        {i > 0 && <span className="result-vs">vs</span>}
+                        <span className={`method-badge method-${m}`}>{label}</span>
+                      </React.Fragment>
+                    ))}
                     <span className="result-group-title">{group.title}</span>
                     {group.note && <span className="result-group-note">{group.note}</span>}
                   </div>
@@ -882,10 +890,11 @@ const Thesis = () => {
                 </div>
               ))}
               <p className="result-legend">
-                <strong>Supervised heads</strong> = lightweight classifiers trained directly
-                on frozen video encoders (DINOv3-L, VideoPrism-L, SurgMotion-L).{' '}
-                <strong>LLM reviewer</strong> = an AI assistant judging the retrieved clips.{' '}
-                <strong>No-AI</strong> bars are baselines computed without any model.
+                <strong>Supervised heads</strong> (cyan) = lightweight classifiers trained
+                directly on frozen video encoders (DINOv3-L, VideoPrism-L, SurgMotion-L),
+                including ridge-adapted retrieval. <strong>LLM reviewer</strong> (violet) =
+                an AI assistant judging the retrieved clips. <strong>No-AI</strong> (orange)
+                = baselines computed without any model.
               </p>
             </div>
             <div className="pub-actions">
