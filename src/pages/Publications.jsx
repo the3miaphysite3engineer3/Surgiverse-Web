@@ -184,10 +184,12 @@ const RESULT_GROUPS = [
     ],
   },
   {
+    id: 'cholec80-reviewer-ablation',
     method: 'reviewer',
     badges: [['reviewer', 'LLM reviewer']],
-    title: 'Reviewer ablation — 385 queries',
+    title: 'Cholec80 reviewer ablation — 385 queries',
     note: 'Three repeats per reviewer condition across 40 held-out operations',
+    explanation: <Cholec80AblationExplanation />,
     bars: [
       { label: 'Pictures + labels', value: 75.0 },
       { label: 'Pictures only', value: 46.5 },
@@ -265,6 +267,63 @@ const RESULT_GROUPS = [
     ],
   },
 ];
+
+function Cholec80AblationExplanation() {
+  return (
+    <section className="result-explainer" aria-labelledby="cholec80-ablation-explanation">
+      <h4 id="cholec80-ablation-explanation" className="result-explainer-title">
+        What the Cholec80 reviewer ablation showed
+      </h4>
+      <p className="result-explainer-body">
+        We kept the same picture of the current operation and changed which pictures
+        and labels the AI reviewer received for five similar moments from earlier
+        operations. This kind of test is called an ablation.
+      </p>
+      <ul className="result-explainer-body result-explainer-list">
+        <li>
+          <strong>Wrong labels hurt.</strong> The reviewer scored 40.35% with scrambled
+          labels and 48.8% with just the picture of the current operation.
+        </li>
+        <li>
+          <strong>Extra pictures made no clear difference when the labels were available.</strong>{' '}
+          The reviewer scored 75.0% with the example pictures and labels, and 76.2%
+          with the example labels and the picture of the current operation.
+        </li>
+        <li>
+          <strong>A simple vote beat the reviewer.</strong> Choosing the most common
+          label from the five matches scored 80.0%, close to the 79.7% from using
+          the first match's label.
+        </li>
+      </ul>
+      <details className="result-explainer-details">
+        <summary>Cholec80 reviewer ablation methods and paired differences</summary>
+        <p className="result-explainer-body">
+          Each difference compares accuracy on the same 385 queries. We resampled the
+          40 held-out operations with replacement over 20,000 bootstrap draws. The
+          differences and paired 95% confidence intervals are in percentage points.
+          An interval that includes zero allows for no difference. The highest and
+          lowest scrambled-label accuracies across three repeats were 2.08 points apart.
+        </p>
+        <ul className="result-explainer-body result-explainer-list">
+          <li>Scrambled labels vs. top-1 retrieval: −39.39 (−44.56 to −34.19)</li>
+          <li>Scrambled labels vs. query frame only: −8.48 (−13.68 to −3.20)</li>
+          <li>Scrambled labels vs. pictures and labels: −34.63 (−39.37 to −29.60)</li>
+          <li>Pictures and labels vs. reference labels only: −1.21 (−3.87 to +1.36)</li>
+          <li>Five-label vote vs. top-1 retrieval: +0.26 (0.00 to +0.81)</li>
+          <li>Five-label vote vs. pictures and labels: +5.02 (+2.60 to +7.41)</li>
+          <li>Five-label vote vs. reference labels only: +3.81 (+1.44 to +6.41)</li>
+        </ul>
+        <p className="result-explainer-body">
+          The sample went from 400 to 385 queries after excluding cases with missing
+          stills. Sampled and scored counts by phase were 20/19 for preparation,
+          156/149 for Calot triangle dissection, 27/27 for clipping and cutting,
+          141/134 for gallbladder dissection, 17/17 for packaging, 30/30 for cleaning
+          and coagulation, and 9/9 for retraction.
+        </p>
+      </details>
+    </section>
+  );
+}
 
 function ThesisPage({ pdf, pageNumber, renderWidth, onVisible, scrollRootRef }) {
   const wrapRef = useRef(null);
@@ -919,13 +978,14 @@ const Publications = () => {
             <div className="pub-results-block">
               <p className="pub-results-title">Key results · working draft</p>
               {RESULT_GROUPS.map((group) => (
-                <div className="result-group" key={group.title}>
-                  <div className="result-group-head">
-                    {group.badges.map(([m, label], i) => (
-                      <React.Fragment key={m}>
-                        {i > 0 && <span className="result-vs">vs</span>}
-                        <span className={`method-badge method-${m}`}>{label}</span>
-                      </React.Fragment>
+                <React.Fragment key={group.title}>
+                  <div className="result-group" id={group.id}>
+                    <div className="result-group-head">
+                      {group.badges.map(([m, label], i) => (
+                        <React.Fragment key={m}>
+                          {i > 0 && <span className="result-vs">vs</span>}
+                          <span className={`method-badge method-${m}`}>{label}</span>
+                        </React.Fragment>
                     ))}
                     <span className="result-group-title">{group.title}</span>
                     {group.note && <span className="result-group-note">{group.note}</span>}
@@ -945,32 +1005,9 @@ const Publications = () => {
                     ))}
                   </div>
                 </div>
+                {group.explanation}
+                </React.Fragment>
               ))}
-              <div className="result-explainer">
-                <p className="result-explainer-title">
-                  Cholec80 paired differences
-                </p>
-                <p className="result-explainer-body">
-                  We resampled the 40 operations 20,000 times for paired 95% confidence
-                  intervals. Differences and intervals are in percentage points.
-                  The scrambled-label condition had a 2.08-point range across repeats.
-                </p>
-                <ul className="result-explainer-body result-explainer-list">
-                  <li>Scrambled labels vs. top-1 retrieval: −39.39 (−44.56 to −34.19)</li>
-                  <li>Scrambled labels vs. query frame only: −8.48 (−13.68 to −3.20)</li>
-                  <li>Scrambled labels vs. pictures and labels: −34.63 (−39.37 to −29.60)</li>
-                  <li>Five-label vote vs. top-1 retrieval: +0.26 (0.00 to +0.81)</li>
-                  <li>Five-label vote vs. pictures and labels: +5.02 (+2.60 to +7.41)</li>
-                  <li>Five-label vote vs. reference labels only: +3.81 (+1.44 to +6.41)</li>
-                </ul>
-                <p className="result-explainer-body">
-                  The sample went from 400 to 385 queries after excluding cases with
-                  missing stills. Sampled and scored counts by phase were 20/19 for
-                  preparation, 156/149 for Calot triangle dissection, 27/27 for clipping
-                  and cutting, 141/134 for gallbladder dissection, 17/17 for packaging,
-                  30/30 for cleaning and coagulation, and 9/9 for retraction.
-                </p>
-              </div>
               <div className="result-explainer">
                 <p className="result-explainer-title">Cholec80-VQA validation</p>
                 <p className="result-explainer-body">
