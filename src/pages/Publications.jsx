@@ -986,26 +986,26 @@ const Publications = () => {
                           {i > 0 && <span className="result-vs">vs</span>}
                           <span className={`method-badge method-${m}`}>{label}</span>
                         </React.Fragment>
-                    ))}
-                    <span className="result-group-title">{group.title}</span>
-                    {group.note && <span className="result-group-note">{group.note}</span>}
+                      ))}
+                      <span className="result-group-title">{group.title}</span>
+                      {group.note && <span className="result-group-note">{group.note}</span>}
+                    </div>
+                    <div className="result-bars">
+                      {group.bars.map((bar) => (
+                        <div className="bar-row" key={bar.label}>
+                          <span className="bar-label">{bar.label}</span>
+                          <span className="bar-track" aria-hidden="true">
+                            <span
+                              className={`bar-fill tone-${bar.tone ?? group.method}`}
+                              style={{ width: `${bar.value}%` }}
+                            />
+                          </span>
+                          <span className="bar-value">{bar.value.toFixed(bar.precision ?? 1)}%</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="result-bars">
-                    {group.bars.map((bar) => (
-                      <div className="bar-row" key={bar.label}>
-                        <span className="bar-label">{bar.label}</span>
-                        <span className="bar-track" aria-hidden="true">
-                          <span
-                            className={`bar-fill tone-${bar.tone ?? group.method}`}
-                            style={{ width: `${bar.value}%` }}
-                          />
-                        </span>
-                        <span className="bar-value">{bar.value.toFixed(bar.precision ?? 1)}%</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                {group.explanation}
+                  {group.explanation}
                 </React.Fragment>
               ))}
               <div className="result-explainer">
