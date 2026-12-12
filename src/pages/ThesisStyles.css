@@ -368,7 +368,7 @@ html[data-theme='dark'] .research-card {
 
 .bar-row {
   display: grid;
-  grid-template-columns: minmax(96px, 122px) 1fr 46px;
+  grid-template-columns: minmax(96px, 136px) 1fr 46px;
   align-items: center;
   gap: 8px;
 }

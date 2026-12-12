@@ -212,12 +212,15 @@ const RESULT_GROUPS = [
   },
   {
     method: 'heads',
-    badges: [['heads', 'Supervised heads']],
-    title: 'Surgical VQA — SSG-VQA (7,252 questions)',
-    note: 'LLM reviewer: not tested on this set',
+    badges: [['heads', 'Supervised heads'], ['reviewer', 'LLM agent']],
+    title: 'Surgical VQA — SSG-QA (CholecT45)',
+    note: 'heads: DINOv3-L only (other encoders not yet run) · LLM rows: strict scoring, separate 50/100-question samples',
     bars: [
-      { label: 'Exact match', value: 64.7 },
+      { label: 'Heads exact (7,252)', value: 64.7 },
       { label: 'Grounded fusion*', value: 69.8 },
+      { label: 'LLM direct (100 Q)', value: 30.0 },
+      { label: 'LLM pipeline (100 Q)', value: 51.0 },
+      { label: 'LLM pipeline (50 Q)', value: 62.0 },
     ],
   },
 ];
@@ -909,12 +912,31 @@ const Thesis = () => {
                   system can achieve today.
                 </p>
               </div>
+              <div className="result-explainer">
+                <p className="result-explainer-title">
+                  About the LLM rows on SSG-QA
+                </p>
+                <p className="result-explainer-body">
+                  The heads are graded by exact match over the full 7,252-question
+                  development split; the LLM rows use a separate held-out sample (a
+                  50-question seed-7 development sample, scaled to 100 questions) on
+                  held-out videos VID79/80, graded by strict exact match — the
+                  publishable score is 0.51 [0.41–0.61] at n=100, with every
+                  prompt-engineering variant (v4–v6) within noise of each other.
+                  “Direct” is gpt-6-luna answering from the raw frame; the “pipeline”
+                  rows add Set-of-Mark masks, directed crops and multi-model voting. A
+                  template-prior baseline scores 0.30, so the LLM genuinely perceives —
+                  but prompting has hit its ceiling, and the measured headroom is
+                  trained perception.
+                </p>
+              </div>
               <p className="result-legend">
                 <strong>Supervised heads</strong> (cyan) = lightweight classifiers trained
                 directly on frozen video encoders (DINOv3-L, VideoPrism-L, SurgMotion-L),
-                including ridge-adapted retrieval. <strong>LLM reviewer</strong> (violet) =
-                an AI assistant judging the retrieved clips. <strong>No-AI</strong> (orange)
-                = baselines computed without any model.
+                including ridge-adapted retrieval. <strong>LLM</strong> (violet) = AI
+                assistants — the phase reviewer judges retrieved clips; the SSG-QA agent
+                answers questions directly from frames. <strong>No-AI</strong> (orange) =
+                baselines computed without any model.
               </p>
             </div>
             <div className="pub-actions">
