@@ -35,3 +35,4 @@ SurgiVerse is a web-based platform designed for surgical education and training.
 *   **About Us (`/about`):** Introduces the team and mission behind SurgiVerse with a parallax hero section.
 *   **Contact Us (`/contact`):** A futuristic contact form interface for institutions and beta testers.
 *   **Login Portal (`/login`):** The interactive endoscope/ECG canvas login page, now overlaid with the global marketing navbar and footer.
+*   **Thesis (`/thesis`):** The graduation-project thesis page — in-browser PDF reader (page navigation, zoom, full-text search, linked table of contents, fullscreen) plus embedded demo videos.

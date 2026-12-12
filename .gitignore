@@ -38,6 +38,9 @@ serviceAccount.json
 # Brand source material (73MB+ of raw screenshots; used copies live in public/).
 logos/
 
+# Thesis source PDF — the served copy lives in public/thesis.pdf.
+main_gp_compressed.pdf
+
 # One-time Firestore export data (local only)
 scripts/export/
 

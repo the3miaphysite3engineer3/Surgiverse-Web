@@ -8,3 +8,6 @@ scripts/
 worker/
 .idx/
 .vscode/
+
+# Thesis source copy — the served copy lives in public/thesis.pdf.
+main_gp_compressed.pdf

@@ -1,0 +1,768 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import MarketingNavbar from '../components/MarketingNavbar';
+import MarketingFooter from '../components/MarketingFooter';
+import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+import './ThesisStyles.css';
+
+const THESIS_URL = '/thesis.pdf';
+const THESIS_DOWNLOAD_NAME = 'SurgiVerse-Thesis-2026.pdf';
+
+// Lazy-load pdf.js (and the document) so its bundle is only fetched on /thesis.
+let pdfjsLibPromise = null;
+const loadPdfjs = () => {
+  if (!pdfjsLibPromise) {
+    pdfjsLibPromise = import('pdfjs-dist/legacy/build/pdf.mjs').then((lib) => {
+      lib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+      return lib;
+    });
+  }
+  return pdfjsLibPromise;
+};
+
+let thesisDocPromise = null;
+const loadThesisDoc = async () => {
+  const pdfjsLib = await loadPdfjs();
+  if (!thesisDocPromise) {
+    thesisDocPromise = pdfjsLib.getDocument({ url: THESIS_URL }).promise;
+  }
+  return thesisDocPromise;
+};
+
+const ZOOM_STEPS = [0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 3];
+const MAX_CANVAS_WIDTH = 2400; // bounds canvas backing-store size at high zoom
+
+/* --- Toolbar icons (inline, stroke-based) --- */
+const ToolbarIcon = ({ children }) => (
+  <svg
+    viewBox="0 0 24 24"
+    width="20"
+    height="20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    {children}
+  </svg>
+);
+
+const IconToc = () => (
+  <ToolbarIcon>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </ToolbarIcon>
+);
+const IconChevronLeft = () => (
+  <ToolbarIcon>
+    <path d="m15 18-6-6 6-6" />
+  </ToolbarIcon>
+);
+const IconChevronRight = () => (
+  <ToolbarIcon>
+    <path d="m9 18 6-6-6-6" />
+  </ToolbarIcon>
+);
+const IconMinus = () => (
+  <ToolbarIcon>
+    <path d="M5 12h14" />
+  </ToolbarIcon>
+);
+const IconPlus = () => (
+  <ToolbarIcon>
+    <path d="M12 5v14M5 12h14" />
+  </ToolbarIcon>
+);
+const IconSearch = () => (
+  <ToolbarIcon>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m21 21-4.3-4.3" />
+  </ToolbarIcon>
+);
+const IconDownload = () => (
+  <ToolbarIcon>
+    <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
+    <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+  </ToolbarIcon>
+);
+const IconOpen = () => (
+  <ToolbarIcon>
+    <path d="M14 4h6v6" />
+    <path d="M20 4 11 13" />
+    <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" />
+  </ToolbarIcon>
+);
+const IconExpand = () => (
+  <ToolbarIcon>
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </ToolbarIcon>
+);
+const IconCompress = () => (
+  <ToolbarIcon>
+    <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+  </ToolbarIcon>
+);
+
+const VIDEOS = [
+  {
+    id: 'x4yzeGaKSkY',
+    title: 'Patient-Specific VR Simulation for Myringotomy',
+    duration: '2:26',
+    desc: 'A complete VR myringotomy and grommet insertion walkthrough: patient-specific 3D ear anatomy reconstructed from clinical CT and endoscopic data, step-by-step incision and tube placement, with SurgMotion™ kinematics tracking instrument motion.',
+  },
+  {
+    id: 'm84lAPQ_Prw',
+    title: 'Interactive 3D Ear Canal & Tympanic Membrane Navigation on Meta Quest',
+    duration: '1:42',
+    desc: 'Free exploration of the external auditory canal and tympanic membrane in full 3D on Meta Quest — real CT-segmented anatomy for pre-procedural orientation before stepping into the myringotomy simulation.',
+  },
+];
+
+function VideoCard({ video }) {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <article className="video-card">
+      <div className="video-frame">
+        {playing ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`}
+            title={video.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+        ) : (
+          <button
+            type="button"
+            className="video-facade"
+            onClick={() => setPlaying(true)}
+            aria-label={`Play video: ${video.title}`}
+          >
+            <img
+              src={`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}
+              alt=""
+              loading="lazy"
+            />
+            <span className="video-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="#fff" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+            <span className="video-duration">{video.duration}</span>
+          </button>
+        )}
+      </div>
+      <h3>{video.title}</h3>
+      <p>{video.desc}</p>
+      <a
+        className="video-youtube-link"
+        href={`https://www.youtube.com/watch?v=${video.id}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Watch on YouTube →
+      </a>
+    </article>
+  );
+}
+
+function ThesisPage({ pdf, pageNumber, renderWidth, onVisible, scrollRootRef }) {
+  const wrapRef = useRef(null);
+  const canvasRef = useRef(null);
+  const taskRef = useRef(null);
+  const releaseTimerRef = useRef(0);
+  const lastRenderRef = useRef(null);
+  const [inBand, setInBand] = useState(false);
+  const [rendered, setRendered] = useState(false);
+
+  // Render pages near the viewport; release pages that scroll far away so a
+  // 167-page document does not accumulate hundreds of canvas buffers.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          window.clearTimeout(releaseTimerRef.current);
+          setInBand(true);
+          if (entry.intersectionRatio >= 0.35) onVisible(pageNumber);
+        } else {
+          setInBand(false);
+          window.clearTimeout(releaseTimerRef.current);
+          releaseTimerRef.current = window.setTimeout(() => {
+            const canvas = canvasRef.current;
+            if (canvas && canvas.width > 0) {
+              canvas.width = 0;
+              canvas.height = 0;
+            }
+            lastRenderRef.current = null;
+            setRendered(false);
+          }, 2000);
+        }
+      });
+    }, { root: scrollRootRef?.current ?? null, rootMargin: '900px 0px' });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(releaseTimerRef.current);
+      taskRef.current?.cancel();
+    };
+  }, [pageNumber, onVisible, scrollRootRef]);
+
+  useEffect(() => {
+    if (!inBand || !pdf || renderWidth < 80) return undefined;
+    if (rendered && lastRenderRef.current?.page === pageNumber && lastRenderRef.current?.width === renderWidth) {
+      return undefined;
+    }
+    let cancelled = false;
+    const render = async () => {
+      try {
+        // Ensure a previous render on this canvas (if any) has fully settled.
+        const pending = taskRef.current;
+        if (pending) {
+          await pending.promise.catch(() => {});
+          taskRef.current = null;
+        }
+        const page = await pdf.getPage(pageNumber);
+        if (cancelled) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const targetWidth = Math.min(renderWidth * dpr, MAX_CANVAS_WIDTH);
+        const viewport = page.getViewport({ scale: targetWidth / baseViewport.width });
+        const canvas = canvasRef.current;
+        if (cancelled || !canvas) return;
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        const renderTask = page.render({
+          canvasContext: canvas.getContext('2d', { alpha: false }),
+          viewport,
+          background: '#ffffff',
+        });
+        taskRef.current = renderTask;
+        await renderTask.promise;
+        if (cancelled) return;
+        taskRef.current = null;
+        lastRenderRef.current = { page: pageNumber, width: renderWidth };
+        setRendered(true);
+      } catch (err) {
+        if (!cancelled && err?.name !== 'RenderingCancelledException') {
+          console.error(`Failed to render thesis page ${pageNumber}:`, err);
+        }
+      }
+    };
+    render();
+    return () => {
+      cancelled = true;
+      taskRef.current?.cancel();
+    };
+  }, [inBand, pdf, pageNumber, renderWidth, rendered]);
+
+  return (
+    <div className="thesis-page" ref={wrapRef} data-page={pageNumber}>
+      <div className="thesis-page-surface">
+        {!rendered && (
+          <div className="thesis-page-skeleton" aria-hidden="true">
+            <span>{pageNumber}</span>
+          </div>
+        )}
+        <canvas
+          ref={canvasRef}
+          className={rendered ? 'thesis-page-canvas visible' : 'thesis-page-canvas'}
+          aria-label={`SurgiVerse thesis, page ${pageNumber}`}
+        />
+      </div>
+    </div>
+  );
+}
+
+function ThesisViewer() {
+  const [pdf, setPdf] = useState(null);
+  const [numPages, setNumPages] = useState(0);
+  const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageInput, setPageInput] = useState('1');
+  const [baseWidth, setBaseWidth] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const [outline, setOutline] = useState(null); // null = not loaded yet
+  const [tocOpen, setTocOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchStatus, setSearchStatus] = useState(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const scrollRef = useRef(null);
+  const shellRef = useRef(null);
+  const pageTextCache = useRef(new Map());
+  const searchAbortRef = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    setError(null);
+    loadThesisDoc()
+      .then((doc) => {
+        if (active) {
+          setPdf(doc);
+          setNumPages(doc.numPages);
+        }
+      })
+      .catch((err) => {
+        thesisDocPromise = null; // allow retry
+        if (active) {
+          console.error('Failed to load thesis PDF:', err);
+          setError(err);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  // Track the scroll viewport width (drives the page render size).
+  // Re-run when `pdf` flips: the scroll container mounts only once the
+  // document is ready (loading/error states replace it before that).
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return undefined;
+    if (typeof ResizeObserver === 'undefined') {
+      setBaseWidth(el.clientWidth);
+      return undefined;
+    }
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setBaseWidth(Math.floor(el.clientWidth)));
+    });
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [pdf]);
+
+  // Document outline (PDF bookmarks) for the table of contents sidebar.
+  useEffect(() => {
+    if (!pdf) return undefined;
+    let active = true;
+    (async () => {
+      try {
+        const raw = await pdf.getOutline();
+        if (!active) return;
+        if (!raw || raw.length === 0) {
+          setOutline([]);
+          return;
+        }
+        const flat = [];
+        const walk = async (items, depth) => {
+          for (const item of items) {
+            let page = null;
+            try {
+              let dest = item.dest;
+              if (typeof dest === 'string') dest = await pdf.getDestination(dest);
+              if (Array.isArray(dest) && dest[0]) {
+                page = (await pdf.getPageIndex(dest[0])) + 1;
+              }
+            } catch {
+              // Unresolvable destination — keep the entry without a page jump.
+            }
+            flat.push({ title: item.title, page, depth });
+            if (item.items?.length) await walk(item.items, depth + 1);
+          }
+        };
+        await walk(raw, 0);
+        if (active) setOutline(flat);
+      } catch (err) {
+        if (active) {
+          console.warn('Failed to read PDF outline:', err);
+          setOutline([]);
+        }
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [pdf]);
+
+  // Fullscreen state follows the browser (Esc, F11, etc.).
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  useEffect(() => {
+    setPageInput(String(currentPage));
+  }, [currentPage]);
+
+  useEffect(() => {
+    searchAbortRef.current = true;
+    return () => {
+      searchAbortRef.current = true;
+    };
+  }, []);
+
+  const handleVisible = useCallback((n) => setCurrentPage(n), []);
+
+  const goToPage = useCallback((n, smooth = true) => {
+    const target = Math.min(Math.max(1, Math.round(n)), numPages || 1);
+    const el = scrollRef.current?.querySelector(`[data-page="${target}"]`);
+    if (el) el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    setCurrentPage(target);
+  }, [numPages]);
+
+  const stepZoom = (direction) => {
+    setZoom((current) => {
+      if (direction > 0) {
+        const next = ZOOM_STEPS.find((step) => step > current + 0.01);
+        return next ?? current;
+      }
+      const prev = [...ZOOM_STEPS].reverse().find((step) => step < current - 0.01);
+      return prev ?? current;
+    });
+  };
+
+  const toggleFullscreen = async () => {
+    const el = shellRef.current;
+    if (!el) return;
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await el.requestFullscreen();
+      }
+    } catch {
+      // Fullscreen unavailable (e.g. iOS Safari) — ignore.
+    }
+  };
+
+  const commitPageInput = () => {
+    const parsed = parseInt(pageInput, 10);
+    if (Number.isFinite(parsed)) {
+      goToPage(parsed, false);
+    } else {
+      setPageInput(String(currentPage));
+    }
+  };
+
+  const runSearch = async () => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query || !pdf) return;
+    searchAbortRef.current = false;
+    setSearchStatus('Searching…');
+    try {
+      for (let n = 1; n <= numPages; n += 1) {
+        if (searchAbortRef.current) return;
+        let text = pageTextCache.current.get(n);
+        if (text === undefined) {
+          const page = await pdf.getPage(n);
+          const content = await page.getTextContent();
+          text = content.items.map((item) => item.str).join(' ').toLowerCase();
+          pageTextCache.current.set(n, text);
+        }
+        if (text.includes(query)) {
+          goToPage(n, false);
+          setSearchStatus(`Found on page ${n}`);
+          return;
+        }
+        if (n % 20 === 0) setSearchStatus(`Searching… page ${n} of ${numPages}`);
+      }
+      setSearchStatus('No matches found');
+    } catch (err) {
+      console.error('Thesis search failed:', err);
+      setSearchStatus('Search failed');
+    }
+  };
+
+  const renderWidth = baseWidth > 0 ? Math.floor(baseWidth * zoom) : 0;
+  const pages = useMemo(
+    () => Array.from({ length: numPages }, (_, i) => i + 1),
+    [numPages]
+  );
+  const hasToc = Boolean(outline && outline.length > 0);
+
+  const toolbarButton = (label, icon, onClick, { disabled = false } = {}) => (
+    <button
+      type="button"
+      className="pdf-btn"
+      title={label}
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {icon}
+    </button>
+  );
+
+  return (
+    <div className="pdf-shell" ref={shellRef} data-fullscreen={isFullscreen ? 'true' : undefined}>
+      {/* Toolbar */}
+      <div className="pdf-toolbar">
+        {hasToc &&
+          toolbarButton('Table of contents', <IconToc />, () => setTocOpen((v) => !v), {
+            disabled: !pdf,
+          })}
+        {hasToc && <span className="pdf-toolbar-divider" />}
+
+        <div className="pdf-nav-group">
+          {toolbarButton('Previous page', <IconChevronLeft />, () => goToPage(currentPage - 1), {
+            disabled: !pdf || currentPage <= 1,
+          })}
+          <input
+            className="pdf-page-input"
+            value={pageInput}
+            onChange={(e) => setPageInput(e.target.value.replace(/[^0-9]/g, ''))}
+            onBlur={commitPageInput}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur();
+            }}
+            disabled={!pdf}
+            inputMode="numeric"
+            aria-label="Current page"
+          />
+          <span className="pdf-page-total">of {numPages || '…'}</span>
+          {toolbarButton('Next page', <IconChevronRight />, () => goToPage(currentPage + 1), {
+            disabled: !pdf || currentPage >= numPages,
+          })}
+        </div>
+
+        <span className="pdf-toolbar-divider" />
+
+        <div className="pdf-nav-group">
+          {toolbarButton('Zoom out', <IconMinus />, () => stepZoom(-1), { disabled: !pdf })}
+          <button
+            type="button"
+            className="pdf-zoom-label"
+            title="Reset zoom to fit width"
+            onClick={() => setZoom(1)}
+            disabled={!pdf}
+          >
+            {Math.round(zoom * 100)}%
+          </button>
+          {toolbarButton('Zoom in', <IconPlus />, () => stepZoom(1), { disabled: !pdf })}
+        </div>
+
+        <span className="pdf-toolbar-spacer" />
+
+        <div className="pdf-nav-group">
+          {toolbarButton('Search document', <IconSearch />, () => {
+            setSearchOpen((v) => !v);
+            setSearchStatus(null);
+          }, { disabled: !pdf })}
+          <a
+            className="pdf-btn"
+            title="Open PDF in a new tab"
+            aria-label="Open PDF in a new tab"
+            href={`${THESIS_URL}#page=${currentPage}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <IconOpen />
+          </a>
+          <a
+            className="pdf-btn"
+            title="Download PDF"
+            aria-label="Download PDF"
+            href={THESIS_URL}
+            download={THESIS_DOWNLOAD_NAME}
+          >
+            <IconDownload />
+          </a>
+          {toolbarButton(
+            isFullscreen ? 'Exit fullscreen' : 'Fullscreen',
+            isFullscreen ? <IconCompress /> : <IconExpand />,
+            toggleFullscreen,
+          )}
+        </div>
+      </div>
+
+      {/* Search panel */}
+      {searchOpen && pdf && (
+        <div className="pdf-search-pop">
+          <input
+            autoFocus
+            className="pdf-search-input"
+            placeholder="Search the thesis…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') runSearch();
+              if (e.key === 'Escape') setSearchOpen(false);
+            }}
+            aria-label="Search the thesis"
+          />
+          <button type="button" className="pdf-btn pdf-btn-sm" onClick={runSearch} disabled={!searchQuery.trim()}>
+            Find
+          </button>
+          {searchStatus && <span className="pdf-search-status">{searchStatus}</span>}
+        </div>
+      )}
+
+      {/* Body: TOC sidebar + scrolling pages */}
+      <div className="pdf-body">
+        {tocOpen && hasToc && (
+          <nav className="pdf-toc" aria-label="Thesis table of contents">
+            {outline.map((item, idx) => (
+              <button
+                key={`${item.title}-${idx}`}
+                type="button"
+                className={`pdf-toc-item depth-${Math.min(item.depth ?? 0, 3)} ${item.page === currentPage ? 'active' : ''}`}
+                onClick={() => {
+                  if (item.page) goToPage(item.page);
+                }}
+              >
+                <span className="pdf-toc-title">{item.title}</span>
+                {item.page && <span className="pdf-toc-page">{item.page}</span>}
+              </button>
+            ))}
+          </nav>
+        )}
+
+        {error ? (
+          <div className="pdf-center" role="alert">
+            <h3>Couldn’t load the preview</h3>
+            <p>The PDF preview failed to load in your browser. You can still read or download the full document directly.</p>
+            <div className="thesis-toolbar-actions">
+              <button
+                type="button"
+                className="thesis-btn thesis-btn-ghost thesis-btn-sm"
+                onClick={() => setAttempt((n) => n + 1)}
+              >
+                Retry
+              </button>
+              <a
+                className="thesis-btn thesis-btn-primary thesis-btn-sm"
+                href={THESIS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open PDF
+              </a>
+            </div>
+          </div>
+        ) : !pdf ? (
+          <div className="pdf-center" role="status">
+            <span className="thesis-spinner" aria-hidden="true" />
+            Preparing the thesis preview…
+          </div>
+        ) : (
+          <div className="pdf-scroll" ref={scrollRef}>
+            <div className="pdf-pages" style={renderWidth > 0 ? { width: `${renderWidth}px` } : undefined}>
+              {pages.map((n) => (
+                <ThesisPage
+                  key={n}
+                  pdf={pdf}
+                  pageNumber={n}
+                  renderWidth={renderWidth}
+                  onVisible={handleVisible}
+                  scrollRootRef={scrollRef}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const Thesis = () => {
+  const scrollToViewer = () => {
+    document.getElementById('thesis-viewer')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <div className="thesis-container">
+      <MarketingNavbar />
+
+      {/* Hero Section */}
+      <header className="thesis-hero">
+        <div className="thesis-hero-content">
+          <p className="thesis-eyebrow">Graduation Project · Ain Shams University × University of East London</p>
+          <h1 className="thesis-title">
+            The <span className="highlight">SurgiVerse</span> Thesis
+          </h1>
+          <p className="thesis-subtitle">
+            SURGIVERSE — VR-Assisted Surgical Simulation and Training. The complete
+            graduation-project document, previewable in your browser.
+          </p>
+          <div className="thesis-hero-actions">
+            <button type="button" className="thesis-btn thesis-btn-primary" onClick={scrollToViewer}>
+              Read Online
+            </button>
+            <a className="thesis-btn thesis-btn-ghost" href={THESIS_URL} download={THESIS_DOWNLOAD_NAME}>
+              Download PDF
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {/* Overview Section */}
+      <section className="thesis-main">
+        <div className="thesis-overview">
+          <h2>About the Thesis</h2>
+          <p className="thesis-abstract">
+            SurgiVerse is an immersive virtual-reality surgical training platform that
+            provides a safe, repeatable and interactive learning environment — addressing
+            the well-recognized limitations of cadaveric dissection and live patient
+            practice. As a pilot application it focuses on ear surgery, leveraging CT and
+            endoscopic imaging to build a high-fidelity 3D ear model for procedures such as
+            grommet insertion, tympanoplasty and cholesteatoma removal, with haptic
+            feedback and embedded performance analytics. The result is a validated VR
+            module for ear surgery and a scalable, transferable framework for expansion
+            into other anatomical domains — respiratory, digestive, nervous and
+            musculoskeletal.
+          </p>
+          <div className="thesis-meta-grid">
+            <div className="thesis-meta-item">
+              <p className="thesis-meta-label">Institutions</p>
+              <p className="thesis-meta-value">
+                Faculty of Engineering, Ain Shams University — in academic partnership
+                with the University of East London
+              </p>
+            </div>
+            <div className="thesis-meta-item">
+              <p className="thesis-meta-label">Submitted by</p>
+              <p className="thesis-meta-value">
+                George Joseph · Yousif Hazim Nazar · Mazen Saaed · Youssef Hatem ·
+                Michael Shohda · Youssef Habil
+              </p>
+            </div>
+            <div className="thesis-meta-item">
+              <p className="thesis-meta-label">Supervision</p>
+              <p className="thesis-meta-value">
+                Prof. Tamer Elnady &amp; Dr. Nesma Rezk — Medical supervision: Dr. Anas Askoura
+              </p>
+            </div>
+            <div className="thesis-meta-item">
+              <p className="thesis-meta-label">Document</p>
+              <p className="thesis-meta-value">167 pages · PDF · 2026</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Online PDF Viewer */}
+      <section id="thesis-viewer" className="thesis-viewer-section">
+        <h2 className="thesis-section-title">Read Online</h2>
+        <ThesisViewer />
+        <p className="thesis-viewer-note">
+          Pages render as you scroll — the complete 167-page document is included above,
+          with search, zoom and a linked table of contents.
+        </p>
+      </section>
+
+      {/* Demo Videos */}
+      <section id="thesis-videos" className="thesis-videos-section">
+        <h2 className="thesis-section-title">SurgiVerse in Action</h2>
+        <div className="thesis-videos-grid">
+          {VIDEOS.map((video) => (
+            <VideoCard key={video.id} video={video} />
+          ))}
+        </div>
+      </section>
+
+      <MarketingFooter />
+    </div>
+  );
+};
+
+export default Thesis;
