@@ -275,9 +275,12 @@ function Cholec80AblationExplanation() {
         What the Cholec80 reviewer ablation showed
       </h4>
       <p className="result-explainer-body">
-        We kept the same picture of the current operation and changed which pictures
-        and labels the AI reviewer received for five similar moments from earlier
-        operations. This kind of test is called an ablation.
+        For each picture from the current operation, we retrieved five examples from
+        earlier operations. Each retrieved example had a picture and a surgical-step
+        label. We kept those five examples fixed across tests, and the AI always saw
+        the picture from the current operation. Depending on the test, it also saw
+        the retrieved pictures, the retrieved labels, both, or neither. In one test,
+        we showed the retrieved pictures with shuffled labels.
       </p>
       <ul className="result-explainer-body result-explainer-list">
         <li>
