@@ -165,6 +165,58 @@ function VideoCard({ video }) {
   );
 }
 
+// Key results of the SurgiVideoRAG working draft. Each group is tagged by the
+// method that produced it: 'heads' = lightweight classifiers trained directly
+// on frozen video encoders, 'reviewer' = the AI LLM reviewer, 'baseline' = no AI.
+const RESULT_GROUPS = [
+  {
+    method: 'heads',
+    methodLabel: 'Supervised heads',
+    title: 'Phase retrieval — Cholec80 top-1',
+    note: 'raw cosine vs ridge adaptation',
+    bars: [
+      { label: 'DINOv3-L raw', value: 62.4 },
+      { label: 'DINOv3-L ridge', value: 81.7, tone: 'best' },
+      { label: 'VideoPrism-L ridge', value: 71.0 },
+      { label: 'SurgMotion-L ridge', value: 63.1 },
+    ],
+  },
+  {
+    method: 'reviewer',
+    methodLabel: 'LLM reviewer',
+    title: 'Reviewer ablation — 385 queries',
+    note: 'does the reviewer use the pictures?',
+    bars: [
+      { label: 'Pictures + labels', value: 75.0 },
+      { label: 'Pictures only', value: 46.5 },
+      { label: 'Scrambled labels', value: 40.4 },
+      { label: 'No-AI label vote', value: 80.0, tone: 'baseline' },
+    ],
+  },
+  {
+    method: 'heads',
+    methodLabel: 'Supervised heads',
+    title: 'Phase QA — M2CAI16 (92 questions)',
+    note: 'majority class: 38.0%',
+    bars: [
+      { label: 'DINOv3-L', value: 90.2 },
+      { label: 'VideoPrism-L', value: 82.6 },
+      { label: 'SurgMotion-L', value: 88.0 },
+      { label: 'Combined', value: 92.4, tone: 'best' },
+    ],
+  },
+  {
+    method: 'heads',
+    methodLabel: 'Supervised heads',
+    title: 'Surgical VQA — SSG-VQA (7,252 questions)',
+    note: 'grounded fusion uses ground-truth regions',
+    bars: [
+      { label: 'Exact match', value: 64.7 },
+      { label: 'Grounded fusion', value: 69.8 },
+    ],
+  },
+];
+
 function ThesisPage({ pdf, pageNumber, renderWidth, onVisible, scrollRootRef }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
@@ -804,30 +856,37 @@ const Thesis = () => {
             </p>
             <div className="pub-results-block">
               <p className="pub-results-title">Key results · working draft</p>
-              <ul className="pub-results">
-                <li>
-                  <span className="pub-result-label">Phase retrieval — Cholec80 top-1:</span>{' '}
-                  <strong>62.4% → 81.7%</strong> with ridge adaptation (DINOv3-L) ·{' '}
-                  <strong>71.0%</strong> VideoPrism-L · <strong>63.1%</strong> SurgMotion-L
-                </li>
-                <li>
-                  <span className="pub-result-label">Reviewer ablation — 385 queries:</span>{' '}
-                  <strong>75.0%</strong> pictures + labels · <strong>46.5%</strong> pictures
-                  only · <strong>40.4%</strong> scrambled labels · <strong>80.0%</strong> no-AI
-                  label vote
-                </li>
-                <li>
-                  <span className="pub-result-label">Phase QA — M2CAI16 (92 questions):</span>{' '}
-                  <strong>90.2%</strong> DINOv3-L · <strong>82.6%</strong> VideoPrism-L ·{' '}
-                  <strong>88.0%</strong> SurgMotion-L — <strong>92.4%</strong> combined
-                  (majority class: 38.0%)
-                </li>
-                <li>
-                  <span className="pub-result-label">Surgical VQA — SSG-VQA (7,252 questions):</span>{' '}
-                  <strong>64.7%</strong> exact match · <strong>69.8%</strong> with
-                  region-grounded fusion (ground-truth regions)
-                </li>
-              </ul>
+              {RESULT_GROUPS.map((group) => (
+                <div className="result-group" key={group.title}>
+                  <div className="result-group-head">
+                    <span className={`method-badge method-${group.method}`}>
+                      {group.methodLabel}
+                    </span>
+                    <span className="result-group-title">{group.title}</span>
+                    {group.note && <span className="result-group-note">{group.note}</span>}
+                  </div>
+                  <div className="result-bars">
+                    {group.bars.map((bar) => (
+                      <div className="bar-row" key={bar.label}>
+                        <span className="bar-label">{bar.label}</span>
+                        <span className="bar-track" aria-hidden="true">
+                          <span
+                            className={`bar-fill tone-${bar.tone ?? group.method}`}
+                            style={{ width: `${bar.value}%` }}
+                          />
+                        </span>
+                        <span className="bar-value">{bar.value.toFixed(1)}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <p className="result-legend">
+                <strong>Supervised heads</strong> = lightweight classifiers trained directly
+                on frozen video encoders (DINOv3-L, VideoPrism-L, SurgMotion-L).{' '}
+                <strong>LLM reviewer</strong> = an AI assistant judging the retrieved clips.{' '}
+                <strong>No-AI</strong> bars are baselines computed without any model.
+              </p>
             </div>
             <div className="pub-actions">
               <a
