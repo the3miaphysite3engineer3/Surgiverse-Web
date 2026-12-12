@@ -376,9 +376,7 @@ html[data-theme='dark'] .research-card {
 .bar-label {
   font-size: 0.72rem;
   color: var(--sv-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .bar-track {
@@ -444,6 +442,11 @@ html[data-theme='dark'] .research-card {
   font-size: 0.82rem;
   line-height: 1.6;
   margin: 0;
+}
+
+.result-explainer-list {
+  margin: 0.45rem 0;
+  padding-inline-start: 1.25rem;
 }
 
 .result-legend {

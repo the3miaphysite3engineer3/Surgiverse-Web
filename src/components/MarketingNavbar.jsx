@@ -95,7 +95,7 @@ const MarketingNavbar = () => {
                 <Link className={location.pathname === '/about' ? "nav-link active" : "nav-link"} to="/about" onClick={closeMenu}>About</Link>
                 <Link className={location.pathname === '/contact' ? "nav-link active" : "nav-link"} to="/contact" onClick={closeMenu}>Contact</Link>
                 <Link className={location.pathname === '/privacy' ? "nav-link active" : "nav-link"} to="/privacy" onClick={closeMenu}>Privacy</Link>
-                <Link className={location.pathname === '/thesis' ? "nav-link active" : "nav-link"} to="/thesis" onClick={closeMenu}>Thesis</Link>
+                <Link className={location.pathname === '/publications' ? "nav-link active" : "nav-link"} to="/publications" onClick={closeMenu}>Publications</Link>
             </>
         );
     }
@@ -119,7 +119,7 @@ const MarketingNavbar = () => {
         );
     }
     links.push({ to: "/profile", text: "Profile" });
-    links.push({ to: "/thesis", text: "Thesis" });
+    links.push({ to: "/publications", text: "Publications" });
 
     return links.map(link => (
         <Link

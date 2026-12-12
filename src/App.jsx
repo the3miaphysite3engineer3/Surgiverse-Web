@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeModeProvider, useThemeMode } from './context/ThemeContext';
@@ -21,8 +21,13 @@ import Landing from './pages/Landing';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import Privacy from './pages/Privacy';
-import Thesis from './pages/Thesis';
+import Publications from './pages/Publications';
 import './App.css';
+
+function ThesisRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: '/publications', search, hash }} replace />;
+}
 
 const getDesignTokens = (mode) => createTheme({
   palette: {
@@ -67,7 +72,8 @@ const ThemedApp = () => {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/privacy" element={<Privacy />} />
-          <Route path="/thesis" element={<Thesis />} />
+          <Route path="/publications" element={<Publications />} />
+          <Route path="/thesis" element={<ThesisRedirect />} />
           <Route path="/login" element={<Login />} />
           <Route
             path="/dashboard"

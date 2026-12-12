@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import MarketingNavbar from '../components/MarketingNavbar';
 import MarketingFooter from '../components/MarketingFooter';
 import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
@@ -7,7 +8,7 @@ import './ThesisStyles.css';
 const THESIS_URL = '/thesis.pdf';
 const THESIS_DOWNLOAD_NAME = 'SurgiVerse-Thesis-2026.pdf';
 
-// Lazy-load pdf.js (and the document) so its bundle is only fetched on /thesis.
+// Lazy-load pdf.js and the document when the publications page opens.
 let pdfjsLibPromise = null;
 const loadPdfjs = () => {
   if (!pdfjsLibPromise) {
@@ -186,11 +187,13 @@ const RESULT_GROUPS = [
     method: 'reviewer',
     badges: [['reviewer', 'LLM reviewer']],
     title: 'Reviewer ablation — 385 queries',
-    note: 'does the reviewer use the pictures?',
+    note: 'Three repeats per reviewer condition across 40 held-out operations',
     bars: [
       { label: 'Pictures + labels', value: 75.0 },
       { label: 'Pictures only', value: 46.5 },
-      { label: 'Scrambled labels', value: 40.4 },
+      { label: 'Query frame only', value: 48.8 },
+      { label: 'Reference labels only', value: 76.2 },
+      { label: 'Scrambled labels', value: 40.35, precision: 2 },
       { label: 'Top-1 retrieval (ridge)', value: 79.7, tone: 'heads' },
       { label: 'No-AI label vote', value: 80.0, tone: 'baseline' },
     ],
@@ -212,12 +215,24 @@ const RESULT_GROUPS = [
   },
   {
     method: 'heads',
-    badges: [['heads', 'Supervised heads'], ['reviewer', 'LLM agent']],
+    badges: [['heads', 'Supervised heads']],
     title: 'Surgical VQA — SSG-QA (CholecT45)',
-    note: 'heads: DINOv3-L only (other encoders not yet run) · LLM rows: strict scoring, separate 50/100-question samples',
+    note: 'Exact match on 7,252 development questions',
     bars: [
-      { label: 'Heads exact (7,252)', value: 64.7 },
-      { label: 'Grounded fusion*', value: 69.8 },
+      { label: 'DINOv3-L base', value: 64.69, precision: 2 },
+      { label: 'VideoPrism-L base', value: 61.87, precision: 2 },
+      { label: 'SurgMotion-L base', value: 60.20, precision: 2 },
+      { label: 'DINOv3-L oracle boxes', value: 69.75, precision: 2 },
+      { label: 'VideoPrism-L base + shared grounding', value: 67.57, precision: 2 },
+      { label: 'SurgMotion-L base + shared grounding', value: 66.64, precision: 2 },
+    ],
+  },
+  {
+    method: 'reviewer',
+    badges: [['reviewer', 'LLM agent']],
+    title: 'Exploratory SSG-QA agent runs',
+    note: 'Strict exact match on separate 50- and 100-question samples',
+    bars: [
       { label: 'LLM direct (100 Q)', value: 30.0 },
       { label: 'LLM pipeline (100 Q)', value: 51.0 },
       { label: 'LLM pipeline (50 Q)', value: 62.0 },
@@ -724,7 +739,21 @@ function ThesisViewer() {
   );
 }
 
-const Thesis = () => {
+const Publications = () => {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = 'Publications | SurgiVerse';
+    return () => { document.title = previousTitle; };
+  }, []);
+
+  useEffect(() => {
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    }
+  }, [hash]);
+
   const scrollToViewer = () => {
     document.getElementById('thesis-viewer')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -736,20 +765,19 @@ const Thesis = () => {
       {/* Hero Section */}
       <header className="thesis-hero">
         <div className="thesis-hero-content">
-          <p className="thesis-eyebrow">Graduation Project · Ain Shams University × University of East London</p>
           <h1 className="thesis-title">
-            The <span className="highlight">SurgiVerse</span> Thesis
+            <span className="highlight">SurgiVerse</span> Publications
           </h1>
           <p className="thesis-subtitle">
-            SURGIVERSE — VR-Assisted Surgical Simulation and Training. The complete
-            graduation-project document, previewable in your browser.
+            Read the defended graduation thesis and follow our work on surgical training
+            and video question answering.
           </p>
           <div className="thesis-hero-actions">
             <button type="button" className="thesis-btn thesis-btn-primary" onClick={scrollToViewer}>
-              Read Online
+              Read thesis online
             </button>
             <a className="thesis-btn thesis-btn-ghost" href={THESIS_URL} download={THESIS_DOWNLOAD_NAME}>
-              Download PDF
+              Download thesis PDF
             </a>
           </div>
         </div>
@@ -856,8 +884,8 @@ const Thesis = () => {
               current operative step, does it actually analyze the video frames — or just
               read the attached text labels? Across 385 held-out queries on Cholec80, an AI
               reviewer scored 75.0% with both pictures and labels, 46.5% with pictures
-              only, and 40.4% when labels were scrambled — while a simple majority vote of
-              the five labels with no AI at all scored 80.0%. By contrast, lightweight
+              only, and 40.35% when labels were scrambled. A vote over the five retrieved
+              labels scored 80.0%. Lightweight
               classifiers trained directly on frozen video encoders (DINOv3-L, VideoPrism-L
               and SurgMotion-L) reached 92.4% combined accuracy on M2CAI16 surgical phase
               questions.
@@ -886,7 +914,7 @@ const Thesis = () => {
                             style={{ width: `${bar.value}%` }}
                           />
                         </span>
-                        <span className="bar-value">{bar.value.toFixed(1)}%</span>
+                        <span className="bar-value">{bar.value.toFixed(bar.precision ?? 1)}%</span>
                       </div>
                     ))}
                   </div>
@@ -894,22 +922,42 @@ const Thesis = () => {
               ))}
               <div className="result-explainer">
                 <p className="result-explainer-title">
-                  * About the grounded-fusion number (69.8%)
+                  Cholec80 paired differences
                 </p>
                 <p className="result-explainer-body">
-                  SSG-VQA questions ask about what is visible in a frame — instrument
-                  colours, which tools are present, and where things are. The base
-                  ensemble answers from the whole frame and scores 64.7%. The
-                  grounded-fusion variant is first told where to look — a bounding box
-                  around the relevant object, taken from the dataset’s own human
-                  annotations (ground truth) — and answers using only the pixels inside
-                  that region. That focus lifts accuracy to 69.8%, helping most where
-                  focus matters: colour questions rise from 60.8% to 71.9%, and
-                  where-is-it questions from 45.0% to 55.0%. But a deployed system would
-                  have to find those regions on its own — and our automatic
-                  region-detection attempt failed its quality gates. So read 69.8% as an
-                  upper bound with a helpful hint baked in, and 64.7% as the score the
-                  system can achieve today.
+                  We resampled the 40 operations 20,000 times for paired 95% confidence
+                  intervals. Differences and intervals are in percentage points.
+                  The scrambled-label condition had a 2.08-point range across repeats.
+                </p>
+                <ul className="result-explainer-body result-explainer-list">
+                  <li>Scrambled labels vs. top-1 retrieval: −39.39 (−44.56 to −34.19)</li>
+                  <li>Scrambled labels vs. query frame only: −8.48 (−13.68 to −3.20)</li>
+                  <li>Scrambled labels vs. pictures and labels: −34.63 (−39.37 to −29.60)</li>
+                  <li>Five-label vote vs. top-1 retrieval: +0.26 (0.00 to +0.81)</li>
+                  <li>Five-label vote vs. pictures and labels: +5.02 (+2.60 to +7.41)</li>
+                  <li>Five-label vote vs. reference labels only: +3.81 (+1.44 to +6.41)</li>
+                </ul>
+                <p className="result-explainer-body">
+                  The sample went from 400 to 385 queries after excluding cases with
+                  missing stills. Sampled and scored counts by phase were 20/19 for
+                  preparation, 156/149 for Calot triangle dissection, 27/27 for clipping
+                  and cutting, 141/134 for gallbladder dissection, 17/17 for packaging,
+                  30/30 for cleaning and coagulation, and 9/9 for retraction.
+                </p>
+              </div>
+              <div className="result-explainer">
+                <p className="result-explainer-title">
+                  SSG-VQA grounding with annotated boxes
+                </p>
+                <p className="result-explainer-body">
+                  Grounded fusion uses dataset-provided object boxes and combines features
+                  from those regions with the base ensemble’s answers. DINOv3-L uses its
+                  own spatial features. The 67.57% and 66.64% systems use different base
+                  encoders and share object-name and location heads built with features
+                  from both VideoPrism-L and SurgMotion-L. For DINOv3-L, colour accuracy
+                  rose from 60.8% to 71.9% and location accuracy from 45.0% to 55.0%.
+                  The DINOv3-L variant that generated boxes automatically failed its
+                  evaluation gates.
                 </p>
               </div>
               <div className="result-explainer">
@@ -920,14 +968,10 @@ const Thesis = () => {
                   The heads are graded by exact match over the full 7,252-question
                   development split; the LLM rows use a separate held-out sample (a
                   50-question seed-7 development sample, scaled to 100 questions) on
-                  held-out videos VID79/80, graded by strict exact match — the
-                  publishable score is 0.51 [0.41–0.61] at n=100, with every
-                  prompt-engineering variant (v4–v6) within noise of each other.
+                  held-out videos VID79/80, graded by strict exact match. The
+                  100-question pipeline scored 51% (95% CI 41–61%).
                   “Direct” is gpt-6-luna answering from the raw frame; the “pipeline”
-                  rows add Set-of-Mark masks, directed crops and multi-model voting. A
-                  template-prior baseline scores 0.30, so the LLM genuinely perceives —
-                  but prompting has hit its ceiling, and the measured headroom is
-                  trained perception.
+                  rows add Set-of-Mark masks, directed crops and multi-model voting.
                 </p>
               </div>
               <p className="result-legend">
@@ -977,4 +1021,4 @@ const Thesis = () => {
   );
 };
 
-export default Thesis;
+export default Publications;

@@ -17,7 +17,7 @@ const MarketingFooter = () => {
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
           <Link to="/privacy">Privacy Policy</Link>
-          <Link to="/thesis">Thesis</Link>
+          <Link to="/publications">Publications</Link>
         </div>
         <div className="footer-social">
           <a href="https://www.instagram.com/surgi__verse/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
