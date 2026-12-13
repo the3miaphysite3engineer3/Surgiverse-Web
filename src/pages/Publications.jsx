@@ -109,7 +109,7 @@ const VIDEOS = [
     id: 'x4yzeGaKSkY',
     title: 'Patient-Specific VR Simulation for Myringotomy',
     duration: '2:26',
-    desc: 'A complete VR myringotomy and grommet insertion walkthrough: patient-specific 3D ear anatomy reconstructed from clinical CT and endoscopic data, step-by-step incision and tube placement, with SurgMotion™ kinematics tracking instrument motion.',
+    desc: 'A complete VR myringotomy and grommet insertion walkthrough: patient-specific 3D ear anatomy reconstructed from clinical CT and endoscopic data, step-by-step incision and tube placement, with real-time kinematics tracking of instrument motion.',
   },
   {
     id: 'm84lAPQ_Prw',
