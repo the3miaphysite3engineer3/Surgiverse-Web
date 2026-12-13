@@ -52,7 +52,7 @@ const MarketingFooter = () => {
           <span>Available on Meta Quest</span>
           <MetaLogo size={18} color="#0082FB" />
         </a>
-        <p>&copy; {new Date().getFullYear()} SurgiVerse Technologies. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} SurgiVerse Technologies — the research cluster behind this work at Ain Shams University. All rights reserved.</p>
       </div>
     </footer>
   );

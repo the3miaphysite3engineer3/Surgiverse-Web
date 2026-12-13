@@ -109,7 +109,7 @@ const VIDEOS = [
     id: 'x4yzeGaKSkY',
     title: 'Patient-Specific VR Simulation for Myringotomy',
     duration: '2:26',
-    desc: 'A complete VR myringotomy and grommet insertion walkthrough: patient-specific 3D ear anatomy reconstructed from clinical CT and endoscopic data, step-by-step incision and tube placement, with real-time kinematics tracking of instrument motion.',
+    desc: 'A complete VR myringotomy and grommet insertion walkthrough: patient-specific 3D ear anatomy reconstructed from clinical CT and endoscopic data, step-by-step incision and tube placement, with surgical-video kinematics integration planned as future work.',
   },
   {
     id: 'm84lAPQ_Prw',
@@ -259,11 +259,10 @@ const RESULT_GROUPS = [
     method: 'reviewer',
     badges: [['reviewer', 'LLM agent']],
     title: 'Exploratory SSG-QA agent runs',
-    note: 'Strict exact match on separate 50- and 100-question samples',
+    note: 'Strict exact match, separate 100-question sample — not comparable to the heads exact-match result (64.69%)',
     bars: [
       { label: 'LLM direct (100 Q)', value: 30.0 },
       { label: 'LLM pipeline (100 Q)', value: 51.0 },
-      { label: 'LLM pipeline (50 Q)', value: 62.0 },
     ],
   },
 ];
@@ -892,7 +891,7 @@ const Publications = () => {
               to a role-based web dashboard that drafts AI-assisted assessments for the
               supervising mentor to review, edit and approve. The thesis documents the full
               pipeline — imaging-to-VR reconstruction, soft-body simulation, telemetry
-              scoring and deployment — as a validated foundation for further surgical
+              scoring and deployment — as a foundation for validation in further surgical
               specialties.
             </p>
             <div className="pub-meta">
@@ -947,7 +946,7 @@ const Publications = () => {
             <div className="pub-stats">
               <div className="pub-stat"><strong>530</strong><span>student attempts</span></div>
               <div className="pub-stat"><strong>1,355</strong><span>measurable incisions</span></div>
-              <div className="pub-stat"><strong>100%</strong><span>scoring reproducibility</span></div>
+              <div className="pub-stat"><strong>530 / 530</strong><span>recorded scores reproduced from the rule</span></div>
             </div>
             <div className="pub-actions">
               <a
@@ -1061,12 +1060,12 @@ const Publications = () => {
                 </p>
                 <p className="result-explainer-body">
                   The heads are graded by exact match over the full 7,252-question
-                  development split; the LLM rows use a separate held-out sample (a
-                  50-question seed-7 development sample, scaled to 100 questions) on
-                  held-out videos VID79/80, graded by strict exact match. The
-                  100-question pipeline scored 51% (95% CI 41–61%).
-                  “Direct” is gpt-6-luna answering from the raw frame; the “pipeline”
-                  rows add Set-of-Mark masks, directed crops and multi-model voting.
+                  development split; the LLM rows use a separate held-out 100-question
+                  sample on held-out videos VID79/80, graded by strict exact match —
+                  the two are not comparable. The pipeline scored 51% (95% CI 41–61%).
+                  “Direct” is gpt-6-luna answering from the raw frame (historical
+                  session versions are not version-locked); the “pipeline” row adds
+                  Set-of-Mark masks, directed crops and multi-model voting.
                 </p>
               </div>
               <p className="result-legend">
@@ -1084,6 +1083,38 @@ const Publications = () => {
                 href="mailto:surgiverse28@gmail.com?subject=Manuscript%20request%20%E2%80%94%20SurgiVideoRAG"
               >
                 Manuscript available upon request
+              </a>
+            </div>
+          </article>
+
+          {/* 4 — Researcher */}
+          <article className="research-card">
+            <span className="status-pill status-defended">Open to graduate positions</span>
+            <p className="pub-label">Researcher · Contact</p>
+            <h3 className="pub-title">George Tawadrous</h3>
+            <p className="pub-authors">
+              B.Sc. Computer Engineering, Ain Shams University (2026)
+            </p>
+            <p className="pub-summary">
+              Lead engineer on SurgiVerse — VR system architecture, the AI-assisted
+              assessment workflow, and the SurgVideoRAG evidence-use audit. Open to
+              graduate research positions (MSc/PhD) in surgical AI, computer vision
+              and VR simulation.
+            </p>
+            <div className="pub-actions">
+              <a
+                className="thesis-btn thesis-btn-ghost thesis-btn-sm"
+                href="mailto:surgiverse28@gmail.com"
+              >
+                surgiverse28@gmail.com
+              </a>
+              <a
+                className="thesis-btn thesis-btn-ghost thesis-btn-sm"
+                href="https://github.com/the3miaphysite3engineer3"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub — the3miaphysite3engineer3
               </a>
             </div>
           </article>
