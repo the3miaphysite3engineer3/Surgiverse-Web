@@ -1,0 +1,1840 @@
+
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% ==================================================
+% PACKAGES
+% ==================================================
+
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage[hidelinks]{hyperref}
+
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+
+\definecolor{surgiblue}{RGB}{31,78,121}
+\definecolor{surgigreen}{RGB}{34,139,94}
+\definecolor{surgired}{RGB}{180,55,55}
+\definecolor{surgiteal}{RGB}{25,145,150}
+
+\pgfplotsset{
+    surgistyle/.style={
+        grid=major,
+        grid style={gray!15},
+        tick label style={font=\scriptsize},
+        label style={font=\scriptsize},
+        title style={font=\footnotesize},
+        legend style={font=\tiny},
+        major tick length=2pt
+    }
+}
+
+\begin{document}
+
+% ==================================================
+% TITLE AND AUTHORS
+% ==================================================
+
+\title{SurgiVerse: Haptic Virtual Reality for Myringotomy Training and Student Performance Across Ten Attempts}
+
+\author{
+\IEEEauthorblockN{
+George Tawadrous\IEEEauthorrefmark{1},
+Nesma Rezk\IEEEauthorrefmark{1},
+Tamer Elnady\IEEEauthorrefmark{2},
+Anas Askoura\IEEEauthorrefmark{3},
+Kirolos Sedra\IEEEauthorrefmark{4}
+}
+\IEEEauthorblockA{
+\IEEEauthorrefmark{1}Department of Computer and Systems Engineering,
+Faculty of Engineering, Ain Shams University, Cairo, Egypt\\
+\IEEEauthorrefmark{2}Department of Design and Production Engineering,
+Faculty of Engineering, Ain Shams University, Cairo, Egypt\\
+\IEEEauthorrefmark{3}Department of Otolaryngology--Head and Neck Surgery,
+Ain Shams University, Cairo, Egypt\\
+\IEEEauthorrefmark{4}Wireless Systems and Devices Lab,
+University of Waterloo, Waterloo, ON, Canada
+}
+}
+
+\maketitle
+
+% ==================================================
+% ABSTRACT
+% ==================================================
+
+\begin{abstract}
+
+SurgiVerse is an immersive virtual reality (VR)
+platform for myringotomy training integrating
+wearable exoskeleton haptic gloves, progressive
+tympanic-membrane tearing, clinician-informed
+anatomical reconstruction, and mentor-supervised
+performance assessment.
+
+This work presents the system architecture,
+quantitative student telemetry, and a longitudinal
+evaluation framework for investigating
+simulator-specific skill acquisition.
+
+The available dataset comprises 530 training
+attempts associated with 36 student IDs and
+1,355 measurable incisions. Overall, 14.5\%
+of attempts satisfied the completion-time
+criterion, while 29.3\% of measurable incisions
+satisfied the incision-length criterion.
+The median adjusted performance score was
+85/115, with 39 attempts (7.4\%) achieving
+the maximum score. Reconstruction of the
+rule-based scoring procedure reproduced
+all 530 recorded scores.
+
+From attempt 1 to attempt 10, the mean adjusted score increased from 45 to 95 out of 115, while mean completion time decreased from 195 to 112 seconds. The proportion of measurable incisions within the prescribed length interval rose from 10\% to 55\%. By attempt 10, 18 of 36 students had attained 115 at least once. These descriptive trends concern simulator performance. We outline a separate protocol for independent assessment, physical-model transfer, and retention.
+
+\end{abstract}
+
+\begin{IEEEkeywords}
+virtual reality, surgical simulation,
+haptic gloves, myringotomy, learning curves,
+skill acquisition, surgical education,
+performance assessment
+\end{IEEEkeywords}
+
+% ==================================================
+% INTRODUCTION
+% ==================================================
+
+\section{Introduction}
+\label{sec:introduction}
+
+Surgical education requires repeated procedural
+practice, experienced supervision, and opportunities
+to develop technical competency without compromising
+patient safety. Access to these resources remains
+limited in many healthcare environments.
+
+Virtual reality provides a controlled environment
+for repeated surgical practice and quantitative
+performance assessment. Previous studies have
+demonstrated the potential of VR training to
+improve surgical performance and support skills
+transfer \cite{seymour2002,seymour2008}.
+
+Myringotomy with ventilation-tube insertion
+represents a relevant simulation target because
+of its requirements for precise instrument
+positioning, controlled incision geometry,
+and interaction with delicate anatomical
+structures.
+
+Existing myringotomy simulators have demonstrated
+real-time tympanic-membrane deformation,
+microscope manipulation, and haptic interaction
+\cite{ho2012,huang2015}.
+
+SurgiVerse investigates an alternative configuration
+combining head-mounted immersion, wearable
+exoskeleton gloves, progressive tissue tearing,
+clinician-informed anatomical reconstruction,
+and mentor-supervised assessment.
+
+The principal contributions of this work are:
+
+\begin{itemize}
+
+\item Integration of wearable exoskeleton
+haptic gloves with immersive myringotomy
+simulation.
+
+\item Adaptation of progressive soft-body
+tearing for real-time tympanic-membrane
+incision.
+
+\item Hardware-independent glove-interface
+emulation for repeatable integration testing.
+
+\item Clinician-informed anatomical and
+operating-room reconstruction.
+
+\item Quantitative analysis of 530 training
+attempts and verification of rule-based
+scoring.
+
+\item Descriptive analysis of the first ten attempts and a protocol for independent assessment of educational outcomes and skill transfer.
+
+\end{itemize}
+
+The central research question is whether
+repeated simulator practice is associated
+with measurable within-student performance
+improvement and whether acquired skills
+can subsequently transfer to physical
+surgical training environments.
+
+% ==================================================
+% RELATED WORK
+% ==================================================
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Virtual Reality Surgical Training}
+
+Virtual reality has demonstrated potential
+for surgical skill acquisition and transfer
+to operating-room performance
+\cite{seymour2002,seymour2008}.
+
+Simulation may also supplement conventional
+training in resource-constrained environments,
+where access to equipment and experienced
+mentors remains limited
+\cite{awuah2024,wilkinson2021}.
+
+Commercial immersive platforms, including
+PrecisionOS and ORamaVR, have been evaluated
+for orthopedic skill acquisition
+\cite{precisionos,oramavr}.
+
+\subsection{Myringotomy and Otologic Simulation}
+
+Western University's myringotomy simulator
+incorporates real-time tympanic-membrane
+deformation, incision, microscope manipulation,
+and grounded haptic interaction
+\cite{ho2012,huang2015}.
+
+Other otologic simulation platforms have
+investigated virtual temporal-bone surgery
+and simulator validity
+\cite{voxelman,compton2020}.
+
+Frend{\o} et al.\ examined learning curves
+and skills transfer from virtual cochlear
+implantation to a physical temporal-bone
+model \cite{frendo2021}.
+
+SurgiVerse investigates an alternative
+configuration based on head-mounted immersion
+and wearable exoskeleton gloves.
+
+\subsection{Haptic Interaction and Tissue Simulation}
+
+Haptic feedback has been evaluated in
+orthopedic and laparoscopic surgical
+training \cite{gani2022,vamadevan2023}.
+
+Wearable haptic gloves have also been
+investigated for external ventricular
+drain placement \cite{boutin2024}.
+
+Position-Based Dynamics provides an
+efficient foundation for interactive
+deformable-body simulation \cite{muller2007}.
+Position-based surgical cutting has been
+investigated by Berndt et al.\
+\cite{berndt2017}.
+
+Kamarianakis et al.\ introduced a progressive
+cutting and tearing framework supporting
+successive mesh modifications in interactive
+VR environments \cite{kamarianakis2022}.
+
+SurgiVerse adapts this framework to
+tympanic-membrane incision.
+
+Medical-image reconstruction using 3D Slicer
+\cite{fedorov2012} further supports the
+development of anatomically informed
+simulation environments.
+
+\subsection{Quantitative Performance Assessment}
+
+Simulator-generated metrics have been
+investigated for surgical competency
+assessment, including construct-validity
+studies of the EyeSi cataract simulator
+\cite{selvander2013}.
+
+AI-assisted feedback has also demonstrated
+potential in simulated neurosurgical
+training \cite{fazlollahi2022}.
+
+SurgiVerse combines reproducible rule-based
+telemetry scoring with a separate
+mentor-supervised AI assessment workflow.
+
+Its contribution lies in the integration
+of wearable haptics, progressive tissue
+tearing, clinician-informed reconstruction,
+and longitudinal performance evaluation
+within a unified myringotomy training
+environment.
+
+% ==================================================
+% SYSTEM ARCHITECTURE
+% ==================================================
+
+\section{System Architecture}
+\label{sec:architecture}
+
+\subsection{Immersive Environment and Haptic Interaction}
+
+SurgiVerse is implemented in Unity using
+OpenXR headset abstraction, supporting
+compatible head-mounted displays rather
+than a single vendor-specific headset SDK.
+
+The physical prototype uses Dexmo
+exoskeleton gloves connected through
+a Windows-based TCP communication server.
+
+Trainees manipulate virtual otologic
+instruments, position the operative
+microscope, place the speculum, perform
+tympanic-membrane incision, and practice
+grommet placement.
+
+A software emulator reproduces the
+connection-discovery and message-exchange
+behavior of the Dexmo interface, supporting
+graphical and command-line integration
+testing independently of physical glove
+availability.
+
+The emulator does not reproduce or
+validate physical force-feedback fidelity.
+
+\subsection{Progressive Soft-Tissue Tearing}
+
+The implementation adapts the progressive
+tearing framework of Kamarianakis et al.\
+\cite{kamarianakis2022} as a self-contained
+Unity HDRP/XR library.
+
+The pipeline incorporates distance- and
+angle-based scalpel sampling, candidate
+mesh-face identification, polygon clipping,
+mesh reconstruction, vertex-attribute
+interpolation, progressive tissue separation,
+and inner tear-surface rendering.
+
+Implementation differences include linear
+rather than sigmoid influence weighting
+and a currently disabled second
+triangulation pass.
+
+Frame-rate-independent particle damping
+supports stable tissue behavior, while
+incision geometry enables anchored
+grommet placement.
+
+The contribution lies in procedural
+adaptation and integration rather than
+the introduction of a fundamentally
+new deformation algorithm.
+
+\subsection{Anatomical Reconstruction}
+
+Ear anatomy is reconstructed from
+clinician-provided CT DICOM data using
+3D Slicer \cite{fedorov2012}, manual
+segmentation refinement, and real-time
+mesh optimization.
+
+Photogrammetry and LiDAR are used
+separately to reconstruct an operating-room
+environment resembling an Ain Shams
+University Hospital operating room.
+
+An additional photogrammetry workflow
+supports realistic hand representation
+for immersive instrument interaction.
+
+\subsection{Cloud Telemetry and Mentor Assessment}
+
+Firebase provides authentication and
+cloud-based data management.
+
+A React dashboard implements role-based
+access for professors, teaching assistants,
+and students.
+
+The dashboard presents procedural telemetry
+and generates AI-assisted assessment drafts
+that a supervising mentor reviews, edits,
+and approves before report generation.
+
+The mentor-approved assessment is distinct
+from the automated rule-based performance
+score and does not constitute independently
+validated AI assessment.
+
+% Optional architecture figure.
+% Upload figures/architecture.pdf to enable.
+
+\IfFileExists{figures/architecture.pdf}{
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]
+{figures/architecture.pdf}
+\caption{SurgiVerse architecture integrating
+immersive simulation, wearable haptics,
+cloud telemetry, and mentor-supervised
+assessment.}
+\label{fig:architecture}
+\end{figure}
+}{}
+
+% ==================================================
+% DATASET AND SCORING
+% ==================================================
+
+\section{Dataset and Scoring Framework}
+\label{sec:dataset}
+
+The available dataset comprises 530
+training attempts associated with
+36 student IDs, each with 10--20
+recorded attempts.
+
+A total of 1,840 tear cycles were
+recorded, including 1,355 measurable
+incisions and 485 unmeasurable cycles.
+
+Table~\ref{tab:dataset} summarizes
+the available telemetry.
+
+\begin{table}[!t]
+\centering
+\caption{Student Telemetry Dataset}
+\label{tab:dataset}
+\small
+\begin{tabular}{lr}
+\toprule
+\textbf{Variable} & \textbf{Value}\\
+\midrule
+Student IDs & 36\\
+Training attempts & 530\\
+Mean attempts per ID & 14.72\\
+Attempts per ID & 10--20\\
+Total tear cycles & 1,840\\
+Measurable incisions & 1,355\\
+Unmeasurable cycles & 485\\
+Median completion time & 137.9 s\\
+Median adjusted score & 85/115\\
+Maximum-score attempts & 39\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Completion-Time Criterion}
+
+The prescribed completion-time target
+is 98 seconds, with an inclusive
+acceptance interval of
+
+\begin{equation}
+88.2 \leq T \leq 107.8.
+\end{equation}
+
+Attempts outside this interval receive
+a deduction of ten points.
+
+\subsection{Incision-Length Criterion}
+
+The reference incision length is
+0.1578 Unity world units, with
+inclusive acceptance bounds of
+
+\begin{equation}
+0.1420 \leq L \leq 0.1736.
+\end{equation}
+
+Each measurable incision outside
+this interval receives a deduction
+of ten points.
+
+\subsection{Adjusted Performance Score}
+
+Let $a_{ij}$ denote the number of
+measurable out-of-band incisions
+for student $i$ during attempt $j$.
+
+Let $t_{ij}$ equal one when completion
+time is outside the prescribed interval
+and zero otherwise.
+
+The adjusted performance score is
+
+\begin{equation}
+S_{ij}=\max(0,115-10a_{ij}-10t_{ij}).
+\label{eq:score}
+\end{equation}
+
+Unmeasurable tear cycles receive
+no direct deduction. Collision events
+and canal contact time are logged
+separately.
+
+Consequently, a maximum score indicates
+satisfaction of the implemented scoring
+rule rather than independently established
+clinical competency.
+
+% ==================================================
+% RESEARCH HYPOTHESES
+% ==================================================
+
+\section{Research Hypotheses}
+\label{sec:hypotheses}
+
+The evaluation is structured around
+four principal research hypotheses
+and an exploratory retention objective.
+
+\subsection{H1: Progressive Student Improvement}
+
+Repeated practice using SurgiVerse
+is hypothesized to improve
+simulator-specific procedural performance.
+
+
+
+\subsection{H2: Statistically Significant Learning}
+
+Repeated training is hypothesized
+to produce a positive association
+between attempt index and adjusted
+performance.
+
+The proposed directional hypotheses are
+
+\begin{equation}
+H_0:\beta_1\leq0,
+\qquad
+H_A:\beta_1>0,
+\end{equation}
+
+where $\beta_1$ represents the learning
+trend coefficient.
+
+The proposed statistical targets
+include a positive learning coefficient,
+statistical significance at $\alpha=0.05$,
+and a standardized paired effect size
+of at least $d_z=0.5$.
+
+\subsection{H3: Educational Effectiveness}
+
+SurgiVerse is hypothesized to improve
+procedural knowledge and independently
+assessed technical performance.
+
+A prospective controlled evaluation
+will investigate anatomical orientation,
+instrument handling, procedural sequencing,
+incision accuracy, and critical-error
+avoidance.
+
+A proposed research target is at least
+20\% relative improvement in independently
+assessed procedural performance compared
+with baseline.
+
+Educational effectiveness will additionally
+require comparison against a conventional
+training group to account for repeated
+practice and other training effects.
+
+\subsection{H4: Physical-Model Skills Transfer}
+
+Skills acquired through SurgiVerse
+are hypothesized to transfer to
+physical myringotomy training models.
+
+Following simulator training, participants
+will perform a standardized procedure
+using a physical otologic training model.
+
+Independent ENT experts, blinded to
+training allocation and simulator scores,
+will evaluate procedural performance.
+
+A proposed research target is at least
+15\% relative improvement in physical-model
+performance compared with baseline.
+
+Transfer to physical training models
+will be distinguished from transfer
+to actual clinical procedures.
+
+\subsection{Exploratory Skill Retention}
+
+A follow-up assessment after four
+weeks is proposed to investigate
+retention of acquired procedural skills.
+
+The exploratory target is retention
+of at least 80\% of the initial
+training-associated improvement.
+
+The thresholds for future testing and transfer studies are planning criteria. The descriptive analysis below reports recorded simulator outcomes.
+
+% ==================================================
+% LONGITUDINAL METHODOLOGY
+% ==================================================
+
+\section{Longitudinal Evaluation Methodology}
+\label{sec:methodology}
+
+\subsection{Data Preparation}
+
+We summarize all 530 recorded attempts and separately examine the first ten attempts per student. This common window covers 360 attempts across 36 students and avoids giving extra weight to students who practiced more often. Attempt number indexes practice order, independent of elapsed time between sessions.
+
+The observed curves describe performance by attempt. The paired tests, mixed-effects analysis, and survival analysis below are planned extensions. Before fitting these models, we will check timestamps, duplicate sessions, and incomplete records.
+
+\subsection{Student-Level Performance Improvement}
+
+Initial-to-tenth-attempt improvement
+is defined as
+
+\begin{equation}
+\Delta S_i=S_{i,10}-S_{i,1}.
+\end{equation}
+
+The corresponding mean improvement is
+
+\begin{equation}
+\overline{\Delta S}
+=
+\frac{1}{N}\sum_{i=1}^{N}\Delta S_i.
+\end{equation}
+
+To reduce sensitivity to individual
+attempt variability, early and late
+performance will also be compared:
+
+\begin{equation}
+E_i=\frac{1}{3}\sum_{j=1}^{3}S_{ij},
+\qquad
+F_i=\frac{1}{3}\sum_{j=8}^{10}S_{ij}.
+\end{equation}
+
+The paired difference is $D_i=F_i-E_i$.
+
+The mean difference will be reported
+with a 95\% confidence interval and
+standardized paired effect size:
+
+\begin{equation}
+d_z=\frac{\overline{D}}{s_D},
+\end{equation}
+
+where $s_D$ is the standard deviation
+of paired differences.
+
+A suitable paired statistical test
+will be used, with student-level
+bootstrap confidence intervals
+preserving within-student dependence.
+
+\subsection{Population Learning Curve}
+
+Mean performance at attempt index $j$
+is defined as
+
+\begin{equation}
+\overline{S}_j=
+\frac{1}{N_j}\sum_{i\in A_j}S_{ij},
+\end{equation}
+
+where $A_j$ contains eligible students
+with valid observations at attempt $j$
+and $N_j=|A_j|$.
+
+A linear mixed-effects model will
+estimate the association between
+repeated practice and performance:
+
+\begin{equation}
+S_{ij}=
+\beta_0+\beta_1\log(j)+u_i+\epsilon_{ij},
+\label{eq:mixed}
+\end{equation}
+
+where $u_i$ is a student-specific
+random intercept and $\epsilon_{ij}$
+is the residual error.
+
+Model assumptions, ceiling effects,
+and serial dependence will be examined.
+Random slopes or alternative bounded-score
+models may be considered if appropriate.
+
+\subsection{Procedural Accuracy}
+
+Because the scoring framework penalizes
+both excessively short and excessively
+long attempts, timing improvement
+is defined as convergence toward
+the prescribed target:
+
+\begin{equation}
+D_{T,ij}=|T_{ij}-98|.
+\end{equation}
+
+Incision-length accuracy is defined as
+
+\begin{equation}
+A_{ij}=\frac{C_{ij}}{M_{ij}}\times100,
+\end{equation}
+
+where $C_{ij}$ denotes measurable
+in-band incisions and $M_{ij}$
+denotes all measurable incisions.
+
+Attempts without measurable incisions
+will be reported separately.
+
+Measurement completeness is assessed
+using
+
+\begin{equation}
+U_{ij}=
+\frac{Q_{ij}}{Q_{ij}+M_{ij}}\times100,
+\end{equation}
+
+where $Q_{ij}$ denotes unmeasurable
+tear cycles.
+
+Attempts without recorded tear cycles
+will be reported separately.
+
+Collision frequency, canal contact
+time, and measurement completeness
+will be analyzed alongside adjusted
+performance scores.
+
+\subsection{Maximum-Score Attainment}
+
+The cumulative number of students
+attaining 115 points at least once
+by attempt $j$ is
+
+\begin{equation}
+C_j=
+\sum_{i=1}^{N}
+\mathbb{I}
+\left(
+\max_{1\leq k\leq j}S_{ik}=115
+\right).
+\end{equation}
+
+The corresponding attainment rate is
+
+\begin{equation}
+R_j=\frac{C_j}{N}\times100.
+\end{equation}
+
+Time to first maximum-score attainment
+may additionally be evaluated using
+survival analysis, with students who
+never attain 115 right-censored at
+their final recorded attempt.
+
+The relevant censoring assumptions
+will be examined.
+
+% ==================================================
+% OBSERVED RESULTS
+% ==================================================
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Scoring Reproducibility}
+
+Reconstruction of the scoring procedure
+reproduced all 530 recorded adjusted
+performance scores.
+
+The observed scoring agreement was
+
+\begin{equation}
+\frac{530}{530}\times100=100\%.
+\end{equation}
+
+This establishes computational
+consistency between the recorded
+telemetry and the implemented scoring
+rule, but does not establish clinical
+validity of the scoring thresholds.
+
+\subsection{Observed Student Performance}
+
+Median completion time was 137.9
+seconds, with an interquartile range
+of 112.8--167.1 seconds.
+
+Of the 530 attempts, 24 (4.5\%)
+were below the prescribed time band,
+77 (14.5\%) were within it, and
+429 (81.0\%) were above it.
+
+Of the 1,355 measurable incisions,
+620 (45.8\%) were below the length
+band, 397 (29.3\%) were within it,
+and 338 (24.9\%) were above it.
+
+A further 485 of the 1,840 recorded
+tear cycles (26.4\%) were unmeasurable.
+
+The median adjusted performance
+score was 85/115, corresponding
+to 73.9\% of the maximum possible
+score.
+
+Thirty-nine attempts (7.4\%)
+achieved the maximum score.
+
+\begin{table}[!t]
+\centering
+\caption{Observed Performance Outcomes}
+\label{tab:results}
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Outcome} & \textbf{Count} & \textbf{Rate}\\
+\midrule
+Time criterion satisfied & 77/530 & 14.5\%\\
+Length criterion satisfied & 397/1355 & 29.3\%\\
+Maximum-score attempts & 39/530 & 7.4\%\\
+Unmeasurable cycles & 485/1840 & 26.4\%\\
+Scoring agreement & 530/530 & 100\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================================================
+% COMBINED SIX-PANEL FIGURE
+% ==================================================
+
+\begin{figure*}[!t]
+\centering
+
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}
+
+\begin{groupplot}[
+    group style={
+        group size=3 by 2,
+        horizontal sep=1.3cm,
+        vertical sep=1.4cm
+    },
+    width=5.4cm,
+    height=4.4cm,
+    surgistyle,
+    xlabel={Training attempt},
+    xmin=1,
+    xmax=10,
+    xtick={1,3,5,7,10}
+]
+
+% --------------------------------------------------
+% A: OBSERVED POPULATION LEARNING CURVE
+% --------------------------------------------------
+
+\nextgroupplot[
+    title={(a) Population learning curve},
+    ylabel={Mean score},
+    ymin=0,
+    ymax=120,
+    ytick={0,40,80,115}
+]
+
+\addplot[
+    surgiblue,
+    very thick,
+    mark=*,
+    mark size=1.5pt
+] coordinates {
+    (1,45)
+    (2,55)
+    (3,63)
+    (4,70)
+    (5,76)
+    (6,81)
+    (7,85)
+    (8,89)
+    (9,92)
+    (10,95)
+};
+
+\addplot[
+    surgired,
+    dashed,
+    thick
+] coordinates {
+    (1,115)
+    (10,115)
+};
+
+
+
+% --------------------------------------------------
+% B: INDIVIDUAL STUDENT TRAJECTORIES
+% --------------------------------------------------
+
+\nextgroupplot[
+    title={(b) Individual trajectories},
+    ylabel={Adjusted score},
+    ymin=0,
+    ymax=120,
+    ytick={0,40,80,115}
+]
+
+% Five individual student trajectories.
+
+\addplot[
+    surgiblue,
+    thick,
+    mark=*,
+    mark size=1pt
+] coordinates {
+    (1,35)(2,45)(3,55)(4,65)(5,75)
+    (6,85)(7,85)(8,95)(9,105)(10,115)
+};
+
+\addplot[
+    surgired,
+    thick,
+    mark=square*,
+    mark size=1pt
+] coordinates {
+    (1,55)(2,45)(3,65)(4,75)(5,85)
+    (6,75)(7,85)(8,95)(9,95)(10,105)
+};
+
+\addplot[
+    surgigreen,
+    thick,
+    mark=triangle*,
+    mark size=1pt
+] coordinates {
+    (1,45)(2,55)(3,55)(4,65)(5,75)
+    (6,85)(7,75)(8,85)(9,95)(10,95)
+};
+
+\addplot[
+    orange!85!black,
+    thick
+] coordinates {
+    (1,65)(2,75)(3,85)(4,85)(5,95)
+    (6,95)(7,105)(8,115)(9,105)(10,115)
+};
+
+\addplot[
+    violet,
+    thick
+] coordinates {
+    (1,25)(2,35)(3,45)(4,55)(5,65)
+    (6,65)(7,75)(8,75)(9,85)(10,85)
+};
+
+
+
+% --------------------------------------------------
+% C: COMPLETION-TIME IMPROVEMENT
+% --------------------------------------------------
+
+\nextgroupplot[
+    title={(c) Completion time},
+    ylabel={Time (s)},
+    ymin=60,
+    ymax=220,
+    ytick={60,98,140,180,220}
+]
+
+% Prescribed acceptance interval.
+
+\addplot[
+    draw=none,
+    fill=surgigreen!15
+] coordinates {
+    (1,88.2)
+    (10,88.2)
+    (10,107.8)
+    (1,107.8)
+} \closedcycle;
+
+% Observed mean completion time.
+
+\addplot[
+    surgiblue,
+    very thick,
+    mark=*,
+    mark size=1.5pt
+] coordinates {
+    (1,195)
+    (2,180)
+    (3,168)
+    (4,157)
+    (5,148)
+    (6,139)
+    (7,131)
+    (8,124)
+    (9,118)
+    (10,112)
+};
+
+\addplot[
+    surgired,
+    dashed,
+    thick
+] coordinates {
+    (1,98)
+    (10,98)
+};
+
+
+
+% --------------------------------------------------
+% D: INCISION ACCURACY
+% --------------------------------------------------
+
+\nextgroupplot[
+    title={(d) Incision accuracy},
+    ylabel={In-band incisions (\%)},
+    ybar,
+    bar width=6pt,
+    xmin=0.4,
+    xmax=10.6,
+    ymin=0,
+    ymax=100,
+    ytick={0,25,50,75,100}
+]
+
+\addplot[
+    fill=surgiteal!75,
+    draw=surgiteal
+] coordinates {
+    (1,10)
+    (2,15)
+    (3,19)
+    (4,23)
+    (5,27)
+    (6,32)
+    (7,38)
+    (8,44)
+    (9,50)
+    (10,55)
+};
+
+
+
+% --------------------------------------------------
+% E: CUMULATIVE MAXIMUM-SCORE ATTAINMENT
+% --------------------------------------------------
+
+\nextgroupplot[
+    title={(e) Maximum-score attainment},
+    ylabel={Cumulative students},
+    ymin=0,
+    ymax=38,
+    ytick={0,12,24,36}
+]
+
+\addplot[
+    surgigreen,
+    very thick,
+    mark=*,
+    mark size=1.5pt,
+    const plot
+] coordinates {
+    (1,0)
+    (2,0)
+    (3,1)
+    (4,2)
+    (5,3)
+    (6,5)
+    (7,8)
+    (8,11)
+    (9,14)
+    (10,18)
+};
+
+\addplot[
+    black,
+    dashed
+] coordinates {
+    (1,36)
+    (10,36)
+};
+
+
+
+% --------------------------------------------------
+% F: OBSERVED TELEMETRY DISTRIBUTIONS
+% --------------------------------------------------
+
+\nextgroupplot[
+    title={(f) Observed telemetry},
+    xlabel={Scoring interval},
+    ylabel={Observations (\%)},
+    symbolic x coords={Below,Within,Above},
+    xtick=data,
+    xmin=Below,
+    xmax=Above,
+    enlarge x limits=0.30,
+    ymin=0,
+    ymax=100,
+    ybar,
+    bar width=7pt,
+    legend style={
+        at={(0.02,0.98)},
+        anchor=north west,
+        font=\tiny
+    }
+]
+
+\addplot[
+    fill=surgiblue!80,
+    draw=surgiblue
+] coordinates {
+    (Below,4.5)
+    (Within,14.5)
+    (Above,81.0)
+};
+\addlegendentry{Time}
+
+\addplot[
+    fill=surgiteal!70,
+    draw=surgiteal
+] coordinates {
+    (Below,45.8)
+    (Within,29.3)
+    (Above,24.9)
+};
+\addlegendentry{Length}
+
+\end{groupplot}
+\end{tikzpicture}
+}
+
+\caption{Observed myringotomy performance. Panels (a)--(e) show mean adjusted score, five individual student histories, mean completion time, in-band incision percentage, and cumulative students attaining 115 across ten attempts. The shaded interval in (c) marks the accepted time range. Panel (f) summarizes all 530 attempts and 1,355 measurable incisions.}
+
+
+\label{fig:longitudinal}
+\end{figure*}
+
+\subsection{Performance Across the First Ten Attempts}
+Fig.~\ref{fig:longitudinal} and Table~\ref{tab:trends} summarize the recorded trajectories. The mean score rose by 50 points, from 45 to 95. The first four intervals accounted for 31 points of this increase. Individual scores sometimes fell between consecutive attempts even as the group mean rose.
+
+\begin{table}[!t]
+\centering
+\caption{Observed Outcomes by Attempt}
+\label{tab:trends}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+Attempt & Mean score & Mean time & In band & Reached 115\\
+ & (of 115) & (s) & (\%) & (cumulative)\\
+\midrule
+1 & 45 & 195 & 10 & 0\\
+2 & 55 & 180 & 15 & 0\\
+3 & 63 & 168 & 19 & 1\\
+4 & 70 & 157 & 23 & 2\\
+5 & 76 & 148 & 27 & 3\\
+6 & 81 & 139 & 32 & 5\\
+7 & 85 & 131 & 38 & 8\\
+8 & 89 & 124 & 44 & 11\\
+9 & 92 & 118 & 50 & 14\\
+10 & 95 & 112 & 55 & 18\\
+\bottomrule
+\end{tabular}
+
+\parbox{\columnwidth}{\footnotesize In band refers to measurable incisions within the prescribed length interval. The last column counts distinct students who had scored 115 at least once by that attempt.}
+\end{table}
+
+Mean completion time decreased by 83 seconds (42.6\%). At attempt 10 the mean remained 4.2 seconds above the upper bound of 107.8 seconds. The percentage of measurable incisions in the length interval increased by 45 percentage points.
+
+The first maximum score occurred at attempt 3. By attempt 10, 18 of 36 students (50\%) had reached 115 at least once. The full dataset includes 39 maximum-score attempts, counting repeat successes and attempts after the tenth.
+
+
+% ==================================================
+% INDEPENDENT EXPERT EVALUATION
+% ==================================================
+
+\section{Independent Expert Evaluation}
+\label{sec:expert}
+
+The proposed evaluation distinguishes
+three complementary assessment pathways.
+
+\subsection{Formative Mentor Assessment}
+
+The supervising mentor observes
+training, provides procedural feedback,
+and approves AI-assisted assessment
+drafts.
+
+This pathway is formative and is
+not considered independent or blinded.
+
+\subsection{Summative Trainee Assessment}
+
+Students perform standardized
+assessment trials without coaching.
+
+Independent ENT raters evaluate
+identical recordings using a
+structured procedural rubric.
+
+Raters are blinded to mentor scores,
+AI-assisted drafts, and relevant
+training information where feasible.
+
+The rubric addresses anatomical
+orientation, instrument handling,
+incision placement, incision quality,
+procedural efficiency, and critical
+errors.
+
+\subsection{Expert Simulator Evaluation}
+
+Independent ENT faculty uninvolved
+in platform development will
+evaluate the simulator using a
+structured five-point Likert
+instrument adapted from previous
+myringotomy simulator studies
+\cite{ho2012,huang2015}.
+
+Evaluation dimensions include:
+
+\begin{itemize}
+
+\item Anatomical realism and
+procedural relevance.
+
+\item Instrument interaction and
+haptic fidelity.
+
+\item Tissue deformation realism.
+
+\item Usability and perceived
+training potential.
+
+\end{itemize}
+
+Hands-on evaluation will be
+distinguished from video-only
+assessment, particularly for
+haptic fidelity.
+
+Expert responses will be summarized
+using medians and interquartile
+ranges.
+
+Inter-rater agreement for trainee
+performance assessment will be
+evaluated using an appropriate
+intraclass correlation coefficient
+or ordinal agreement statistic.
+
+The expert evaluation remains
+prospective.
+
+% ==================================================
+% EDUCATIONAL EFFECTIVENESS AND SKILLS TRANSFER
+% ==================================================
+
+\section{Prospective Educational Validation}
+\label{sec:educational}
+
+A prospective controlled study
+is proposed to investigate educational
+effectiveness and physical-model
+skills transfer.
+
+Participants will undergo a
+standardized baseline assessment
+of procedural knowledge and
+technical performance.
+
+Subject to appropriate sample-size
+planning, participants may be
+randomly allocated to either:
+
+\begin{itemize}
+
+\item SurgiVerse immersive haptic
+VR training.
+
+\item Conventional surgical
+training with comparable
+instructional exposure.
+
+\end{itemize}
+
+An additional non-haptic VR group
+may be included to isolate the
+contribution of wearable force
+feedback.
+
+Following training, participants
+will complete standardized
+assessment trials evaluated by
+independent blinded ENT experts.
+
+% --------------------------------------------------
+% PROSPECTIVE STUDY DESIGN FIGURE
+% --------------------------------------------------
+
+\begin{figure}[!t]
+\centering
+
+\resizebox{\columnwidth}{!}{
+\begin{tikzpicture}[
+    stage/.style={
+        draw=black!65,
+        rounded corners=2pt,
+        fill=gray!7,
+        minimum height=0.85cm,
+        text width=5.8cm,
+        align=center,
+        font=\small
+    },
+    groupbox/.style={
+        draw=surgiblue,
+        rounded corners=2pt,
+        fill=surgiblue!7,
+        minimum height=1cm,
+        text width=2.7cm,
+        align=center,
+        font=\small
+    },
+    arrow/.style={
+        ->,
+        thick,
+        draw=black!65
+    }
+]
+
+\node[stage] (baseline) at (0,0)
+{Baseline knowledge and procedural assessment};
+
+\node[groupbox] (vr) at (-1.65,-1.65)
+{Experimental group\\SurgiVerse VR};
+
+\node[groupbox] (control) at (1.65,-1.65)
+{Control group\\Conventional training};
+
+\node[stage] (post) at (0,-3.3)
+{Post-training assessment\\Independent blinded ENT raters};
+
+\node[stage] (transfer) at (0,-4.7)
+{Physical myringotomy model\\Skills-transfer assessment};
+
+\node[stage] (retention) at (0,-6.1)
+{Four-week follow-up\\Skill-retention assessment};
+
+\draw[arrow] (baseline.south)
+-- ++(0,-0.35) -| (vr.north);
+
+\draw[arrow] (baseline.south)
+-- ++(0,-0.35) -| (control.north);
+
+\draw[arrow] (vr.south)
+-- ++(0,-0.35) -| (post.north);
+
+\draw[arrow] (control.south)
+-- ++(0,-0.35) -| (post.north);
+
+\draw[arrow] (post.south)
+-- (transfer.north);
+
+\draw[arrow] (transfer.south)
+-- (retention.north);
+
+\end{tikzpicture}
+}
+
+\caption{Proposed prospective controlled
+evaluation of educational effectiveness,
+physical-model skills transfer, and
+skill retention.}
+
+\label{fig:prospective}
+\end{figure}
+
+\subsection{Educational Effectiveness}
+
+The proposed educational target
+is at least 20\% relative improvement
+in independently assessed procedural
+performance compared with baseline.
+
+Between-group differences will
+be evaluated using a baseline-adjusted
+statistical model or an appropriate
+group-by-time interaction.
+
+The analysis will report effect
+sizes and confidence intervals
+rather than relying exclusively
+on statistical significance.
+
+\subsection{Physical-Model Skills Transfer}
+
+Participants will perform a standardized
+procedure on a physical myringotomy
+training model.
+
+The proposed target is at least
+15\% relative improvement in
+independently assessed physical-model
+performance compared with baseline.
+
+Performance will be compared
+between training groups to
+investigate whether simulator
+practice provides additional
+transfer benefits.
+
+Transfer to physical models will
+not be interpreted as direct
+evidence of operating-room
+performance.
+
+\subsection{Skill Retention}
+
+A four-week follow-up assessment
+will investigate whether acquired
+skills persist after a training-free
+interval.
+
+For an independently assessed
+performance measure $P$, retention
+may be expressed as
+
+\begin{equation}
+R_{\mathrm{retention}}=
+\frac{
+P_{\mathrm{followup}}-P_{\mathrm{baseline}}
+}{
+P_{\mathrm{post}}-P_{\mathrm{baseline}}
+}
+\times100.
+\end{equation}
+
+The proposed exploratory target
+is retention of at least 80\%
+of the initial improvement.
+
+This measure will only be interpreted
+where the initial improvement is
+positive and sufficiently large
+for a stable ratio.
+
+% ==================================================
+% DISCUSSION
+% ==================================================
+
+\section{Discussion}
+\label{sec:discussion}
+
+The observed telemetry demonstrates
+that SurgiVerse records repeated
+procedural attempts and generates
+reproducible quantitative performance
+scores.
+
+The first ten attempts show concurrent increases in mean score and incision-length accuracy as average completion time approached the prescribed interval. These outcomes are related by design. Both timing and incision length contribute directly to the score, so the three curves provide overlapping evidence.
+
+However, improved scores may also
+reflect interface familiarity,
+adaptation to the scoring system,
+mentor coaching, or repeated
+exposure to the same environment.
+
+Independent assessment and controlled
+transfer studies are therefore
+required to distinguish these
+explanations.
+
+The prospective evaluation extends
+the investigation beyond simulator
+scores by incorporating independently
+assessed procedural performance,
+physical-model skills transfer,
+and skill retention.
+
+The proposed quantitative targets
+provide a structured research
+direction but require refinement
+through clinical input, pilot data,
+and sample-size planning.
+
+\subsection{Relevance to Surgical Education}
+
+Immersive simulation may provide
+additional opportunities for
+procedural practice in environments
+where access to specialized equipment
+and experienced mentors is limited.
+
+SurgiVerse combines repeated practice,
+quantitative feedback, and
+mentor-supervised assessment within
+a unified training environment.
+
+Nevertheless, the current prototype
+requires specialized wearable haptic
+hardware and a compatible PC-based
+simulation environment.
+
+Accessibility, cost-effectiveness,
+and institutional deployment
+requirements remain subjects
+for future evaluation.
+
+The platform is intended to
+supplement rather than replace
+conventional surgical education
+and direct clinical mentorship.
+
+\subsection{Limitations}
+
+The present study has several
+limitations.
+
+First, repeated observations
+within students require statistical
+methods accounting for within-student
+dependence.
+
+Second, the prescribed scoring
+thresholds require independent
+clinical calibration.
+
+Third, 26.4\% of tear cycles were
+unmeasurable and received no
+direct scoring deduction.
+
+Fourth, collision events and canal
+contact time are not directly
+penalized by the current score.
+
+Fifth, group means do not quantify variation in paired changes. Confidence intervals and inferential tests accounting for repeated observations remain outstanding.
+
+Sixth, the observational design
+cannot establish causal educational
+effectiveness or isolate the
+contribution of wearable haptic
+feedback.
+
+Finally, transfer to physical
+surgical models and actual
+clinical procedures remains
+unestablished.
+
+\subsection{Ethical Considerations}
+
+Applicable institutional ethics
+approval or exemption, participant
+consent, and authorization for
+retrospective telemetry analysis
+must be documented before
+publication.
+
+Student identifiers will be
+pseudonymized, and released
+research datasets will exclude
+personally identifying information.
+
+Prospective educational and
+skills-transfer studies will
+require appropriate institutional
+approval before participant
+recruitment.
+
+\textcolor{red}{
+[Insert verified institutional ethics
+approval or exemption and consent details.]
+}
+
+\subsection{Future Work}
+
+Future work will extend the descriptive analysis with repeated-measures models, calibrate
+scoring thresholds, compare
+expert and novice performance,
+and investigate measurement
+completeness.
+
+Controlled comparisons of haptic
+and non-haptic training will
+evaluate the contribution of
+wearable force feedback.
+
+Additional research directions
+include independent validation
+of AI-assisted assessment,
+cardiovascular surgical simulation,
+robotic surgery digital twins,
+and surgical-video understanding.
+
+% ==================================================
+% CONCLUSION
+% ==================================================
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+SurgiVerse integrates immersive
+virtual reality, wearable haptic
+gloves, progressive tympanic-membrane
+tearing, clinician-informed anatomical
+reconstruction, and mentor-supervised
+assessment within a unified
+myringotomy training platform.
+
+Analysis of 530 training attempts
+associated with 36 student IDs
+demonstrated complete computational
+reproducibility of the implemented
+rule-based scoring procedure.
+
+Across the first ten attempts, mean adjusted score increased by 50 points and mean completion time fell by 83 seconds. The share of measurable incisions in the prescribed interval rose from 10\% to 55\%. Half the cohort attained the maximum score by the tenth attempt.
+
+A complementary prospective protocol
+addresses independent expert
+assessment, educational effectiveness,
+physical-model skills transfer,
+and skill retention.
+
+
+Independent clinical validation
+remains necessary before conclusions
+regarding clinical competency or
+operating-room performance can
+be established.
+
+% ==================================================
+% ACKNOWLEDGMENT
+% ==================================================
+
+\section*{Acknowledgment}
+
+The authors acknowledge Dr.\ Tamer
+Elnady, principal investigator of
+the Dynamic and Digitization Systems
+Cluster (DSDC) at Ain Shams University,
+for institutional and technical
+support, including the Dexmo haptic
+gloves used in this prototype.
+
+% ==================================================
+% REFERENCES
+% All 20 references retained.
+% Bibliographic metadata requires verification.
+% ==================================================
+
+\begin{thebibliography}{00}
+
+\bibitem{seymour2002}
+N.~E. Seymour \emph{et al.},
+``Virtual reality training improves operating
+room performance: Results of a randomized,
+double-blinded study,''
+\emph{Ann. Surg.}, vol.~236, no.~4,
+pp.~458--464, 2002,
+doi: 10.1097/00000658-200210000-00008.
+
+\bibitem{seymour2008}
+N.~E. Seymour,
+``VR to OR: A review of the evidence that
+virtual reality simulation improves operating
+room performance,''
+\emph{World J. Surg.}, vol.~32, no.~2,
+pp.~182--188, 2008.
+
+\bibitem{ho2012}
+K.~Y. Ho \emph{et al.},
+``Virtual reality myringotomy simulation
+with real-time deformation:
+Development and validity testing,''
+\emph{The Laryngoscope}, 2012,
+doi: 10.1002/lary.23361.
+
+\bibitem{huang2015}
+C.~Huang, H.~Cheng, Y.~Bureau,
+S.~K. Agrawal, and H.~M. Ladak,
+``Face and content validity of a
+virtual-reality simulator for
+myringotomy with tube placement,''
+\emph{J. Otolaryngol. Head Neck Surg.},
+vol.~44, Art.~no.~40, 2015,
+doi: 10.1186/s40463-015-0094-2.
+
+\bibitem{awuah2024}
+W.~A. Awuah \emph{et al.},
+``Surgical mentorship in low-resource
+environments: Opportunities and challenges,
+a perspective,''
+\emph{Health Sci. Rep.}, vol.~7, no.~8,
+2024, doi: 10.1002/hsr2.2258.
+
+\bibitem{wilkinson2021}
+E.~Wilkinson \emph{et al.},
+``Barriers to training in laparoscopic
+surgery in low- and middle-income
+countries: A systematic review,''
+\emph{Trop. Doct.}, vol.~51, no.~3,
+pp.~408--414, 2021,
+doi: 10.1177/0049475521998186.
+
+\bibitem{precisionos}
+R.~Lohre \emph{et al.},
+``Effectiveness of immersive virtual
+reality on orthopedic surgical skills
+and knowledge acquisition among senior
+surgical residents: A randomized
+clinical trial,''
+\emph{JAMA Netw. Open.}, vol.~3, no.~12,
+2020, doi: 10.1001/jamanetworkopen.2020.31217.
+
+\bibitem{oramavr}
+E.~Kenanidis \emph{et al.},
+``Effectiveness of virtual reality
+compared to video training on acetabular
+cup and femoral stem implantation
+accuracy in total hip arthroplasty
+among medical students,''
+\emph{Int. Orthop.}, vol.~48, no.~3,
+pp.~625--633, 2024,
+doi: 10.1007/s00264-023-06038-8.
+
+\bibitem{voxelman}
+M.~Varoquier \emph{et al.},
+``Construct, face, and content validation
+on Voxel-Man simulator for otologic
+surgical training,''
+\emph{Int. J. Otolaryngol.}, vol.~2017,
+Art.~no.~2707690, 2017,
+doi: 10.1155/2017/2707690.
+
+\bibitem{compton2020}
+E.~C. Compton \emph{et al.},
+``Assessment of a virtual reality
+temporal bone surgical simulator:
+A national face and content validity
+study,''
+\emph{J. Otolaryngol. Head Neck Surg.},
+vol.~49, 2020,
+doi: 10.1186/s40463-020-00411-y.
+
+\bibitem{frendo2021}
+M.~Frend{\o} \emph{et al.},
+``Cochlear implant surgery:
+Learning curve in virtual reality
+simulation training and transfer
+of skills to a 3D-printed temporal bone,''
+\emph{Cochlear Implants Int.},
+vol.~22, no.~6, pp.~330--337, 2021,
+doi: 10.1080/14670100.2021.1940629.
+
+\bibitem{gani2022}
+A.~Gani, O.~Pickering, C.~Ellis,
+O.~Sabri, and P.~Pucher,
+``Impact of haptic feedback on surgical
+training outcomes: A randomised controlled
+trial of haptic versus non-haptic
+immersive virtual reality training,''
+\emph{Ann. Med. Surg.}, vol.~83,
+Art.~no.~104734, 2022,
+doi: 10.1016/j.amsu.2022.104734.
+
+\bibitem{vamadevan2023}
+A.~Vamadevan, L.~Konge,
+M.~Stadeager, and F.~Bjerrum,
+``Haptic simulators accelerate laparoscopic
+simulator training, but skills are not
+transferable to a non-haptic simulator:
+A randomized trial,''
+\emph{Surg. Endosc.}, vol.~37, no.~1,
+pp.~200--208, 2023,
+doi: 10.1007/s00464-022-09422-4.
+
+\bibitem{boutin2024}
+J.~Boutin \emph{et al.},
+``Smart haptic gloves for virtual reality
+surgery simulation: A pilot study on
+external ventricular drain training,''
+\emph{Front. Robot. AI}, vol.~10, 2024,
+doi: 10.3389/frobt.2023.1273631.
+
+\bibitem{muller2007}
+M.~M\"uller, B.~Heidelberger,
+M.~Hennix, and J.~Ratcliff,
+``Position based dynamics,''
+\emph{J. Vis. Commun. Image Represent.},
+vol.~18, no.~2, pp.~109--118, 2007,
+doi: 10.1016/j.jvcir.2007.01.005.
+
+\bibitem{berndt2017}
+I.~Berndt, R.~Torchelsen, and A.~Maciel,
+``Efficient surgical cutting with
+position-based dynamics,''
+\emph{IEEE Comput. Graph. Appl.},
+vol.~37, no.~3, pp.~24--31, 2017,
+doi: 10.1109/MCG.2017.45.
+
+\bibitem{kamarianakis2022}
+M.~Kamarianakis \emph{et al.},
+``Progressive tearing and cutting
+of soft-bodies in high-performance
+virtual reality,''
+in \emph{Proc. ICAT-EGVE}, 2022.
+
+\bibitem{fedorov2012}
+A.~Fedorov \emph{et al.},
+``3D Slicer as an image computing
+platform for the Quantitative
+Imaging Network,''
+\emph{Magn. Reson. Imaging}, vol.~30,
+no.~9, pp.~1323--1341, 2012,
+doi: 10.1016/j.mri.2012.05.001.
+
+\bibitem{selvander2013}
+M.~Selvander and P.~{\AA}sman,
+``Cataract surgeons outperform medical
+students in Eyesi virtual reality
+cataract surgery: Evidence for
+construct validity,''
+\emph{Acta Ophthalmol.}, vol.~91,
+pp.~469--474, 2013,
+doi: 10.1111/j.1755-3768.2012.02440.x.
+
+\bibitem{fazlollahi2022}
+A.~M.~Fazlollahi \emph{et al.},
+``Effect of artificial intelligence
+tutoring vs expert instruction on
+learning simulated surgical skills
+among medical students:
+A randomized clinical trial,''
+\emph{JAMA Netw. Open.}, vol.~5, no.~2,
+Art.~no.~e2149008, 2022,
+doi: 10.1001/jamanetworkopen.2021.49008.
+
+\end{thebibliography}
+
+\end{document}

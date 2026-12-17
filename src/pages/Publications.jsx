@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom';
 import MarketingNavbar from '../components/MarketingNavbar';
 import MarketingFooter from '../components/MarketingFooter';
+import MyringotomyTrends from './MyringotomyTrends';
 import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import './ThesisStyles.css';
 
@@ -106,6 +107,11 @@ const IconCompress = () => (
 
 const VIDEOS = [
   {
+    id: 'QK7JVafR6Gw',
+    title: 'Inside SurgiVerse: Immersive VR Escharotomy & Carpal Tunnel Release Simulation',
+    desc: 'Watch scripted instrument movements demonstrate chest, lower limb and upper limb escharotomy, followed by a layer-by-layer view of carpal tunnel release. This educational preview of the upcoming module does not replace supervised clinical training.',
+  },
+  {
     id: 'x4yzeGaKSkY',
     title: 'Patient-Specific VR Simulation for Myringotomy',
     duration: '2:26',
@@ -148,7 +154,7 @@ function VideoCard({ video }) {
                 <path d="M8 5v14l11-7z" />
               </svg>
             </span>
-            <span className="video-duration">{video.duration}</span>
+            {video.duration && <span className="video-duration">{video.duration}</span>}
           </button>
         )}
       </div>
@@ -927,27 +933,25 @@ const Publications = () => {
           <article className="research-card">
             <span className="status-pill status-submission">In Submission · IEEE CCECE 2027</span>
             <p className="pub-label">Ongoing Research · System Paper</p>
-            <h3 className="pub-title">SurgiVerse: System &amp; Telemetry</h3>
+            <h3 className="pub-title">SurgiVerse · ENT student performance</h3>
             <p className="pub-fulltitle">
-              A Head-Mounted Virtual Reality Simulator with Haptic Gloves for Surgical
-              Training — System Design, Student Telemetry, and an Expert-Evaluation Protocol
+              SurgiVerse: Haptic Virtual Reality for Myringotomy Training and Student Performance Across Ten Attempts
             </p>
             <p className="pub-authors">
               George Tawadrous · Nesma Rezk · Tamer Elnady · Anas Askoura · Kirolos Sedra
             </p>
             <p className="pub-summary">
-              A system paper on the SurgiVerse platform: head-mounted VR with wearable
-              Dexmo haptic gloves, hand-based instrument interaction and progressive
-              tympanic-membrane tearing, paired with a mentor-supervised assessment
-              dashboard. We analyze recorded student training telemetry and verify the
-              rule-based scoring framework end to end, then present a drafted
-              multi-institution ENT expert-evaluation protocol for the next phase.
+              36 students practiced myringotomy in VR using Dexmo haptic gloves. Each completed
+              10 to 20 attempts. We reproduced all 530 recorded scores from the simulator’s
+              scoring rules. Independent ENT expert assessment is planned.
             </p>
             <div className="pub-stats">
               <div className="pub-stat"><strong>530</strong><span>student attempts</span></div>
               <div className="pub-stat"><strong>1,355</strong><span>measurable incisions</span></div>
-              <div className="pub-stat"><strong>530 / 530</strong><span>recorded scores reproduced from the rule</span></div>
+              <div className="pub-stat"><strong>85 / 115</strong><span>median score</span></div>
+              <div className="pub-stat"><strong>39</strong><span>maximum-score attempts</span></div>
             </div>
+            <MyringotomyTrends />
             <div className="pub-actions">
               <a
                 className="thesis-btn thesis-btn-ghost thesis-btn-sm"
