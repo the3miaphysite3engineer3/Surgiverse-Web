@@ -108,6 +108,7 @@ const IconCompress = () => (
 const VIDEOS = [
   {
     id: 'QK7JVafR6Gw',
+    hidden: true,
     title: 'Inside SurgiVerse: Immersive VR Escharotomy & Carpal Tunnel Release Simulation',
     desc: 'Watch scripted instrument movements demonstrate chest, lower limb and upper limb escharotomy, followed by a layer-by-layer view of carpal tunnel release. This educational preview of the upcoming module does not replace supervised clinical training.',
   },
@@ -1140,7 +1141,7 @@ const Publications = () => {
       <section id="thesis-videos" className="thesis-videos-section">
         <h2 className="thesis-section-title">SurgiVerse in Action</h2>
         <div className="thesis-videos-grid">
-          {VIDEOS.map((video) => (
+          {VIDEOS.filter((video) => !video.hidden).map((video) => (
             <VideoCard key={video.id} video={video} />
           ))}
         </div>
